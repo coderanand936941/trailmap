@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-casual: 'Balsamiq Sans', 'Plus Jakarta Sans', cursive, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+  }
+}
+
+.font-casual {
+  font-family: var(--font-casual);
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+}
+
+/* Subtle dot grid for roadmap canvas & dark hero */
+.bg-hero-grid {
+  background-color: #0b1120;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.bg-canvas-dots {
+  background-image: radial-gradient(rgba(100, 116, 139, 0.18) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.dark-canvas .bg-canvas-dots {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+}
+
+/* Casual hand-drawn style border helper */
+.sketch-card {
+  box-shadow: 3px 3px 0px 0px rgba(15, 23, 42, 0.9);
+}
+
+.sketch-card-yellow {
+  box-shadow: 3px 3px 0px 0px #0f172a;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.45);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.7);
+}

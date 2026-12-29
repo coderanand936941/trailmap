@@ -44,7 +44,12 @@ function loadInitialCatalog(): { data: CmsCatalog; hasLocal: boolean } {
     const raw = localStorage.getItem(CMS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as CmsCatalog;
-      if (parsed && Array.isArray(parsed.roadmaps) && parsed.settings) {
+      if (
+        parsed &&
+        Array.isArray(parsed.roadmaps) &&
+        parsed.settings &&
+        (parsed.version ?? 1) >= INITIAL_CMS_CATALOG.version
+      ) {
         return { data: parsed, hasLocal: true };
       }
     }

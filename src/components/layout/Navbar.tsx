@@ -64,7 +64,8 @@ export function Navbar({
   return (
     <>
       {catalog.settings.showAnnouncement && catalog.settings.announcementText && (
-        <div className="bg-yellow-300 text-slate-950 text-xs font-semibold px-4 py-1.5 text-center border-b border-slate-900">
+        <div className="bg-slate-950 text-slate-300 text-[11px] font-medium px-4 py-1 text-center border-b border-slate-800/80">
+          <span className="text-yellow-300 font-bold mr-1.5">TrailMap</span>
           <span>{catalog.settings.announcementText}</span>
         </div>
       )}

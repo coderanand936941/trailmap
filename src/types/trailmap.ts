@@ -19,13 +19,23 @@ export interface RoadmapNode {
   id: string;
   title: string;
   description: string;
-  tier: 'primary' | 'subtopic';
+  tier: 'primary' | 'subtopic' | 'button';
   recommendation?: RecommendationLevel;
   beginnerFriendly?: boolean;
   /** Group row along the central roadmap spine */
   sectionOrder: number;
+  /** Optional borderless phase heading displayed along the spine above a primary milestone */
+  phaseLabel?: string;
   /** For subtopics: branch side off the primary milestone */
   branchSide?: 'left' | 'right';
+  /** Groups multiple subtopics on the same side into a crisp white bordered section container */
+  groupTitle?: string;
+  /** Optional sub-heading inside a white section container */
+  subGroup?: string;
+  /** 1-column full width or 2-column compact grid inside a section container */
+  gridCols?: 1 | 2;
+  /** For cross-link button nodes inside the SVG that navigate to another roadmap */
+  crossLinkSlug?: string;
   parentId?: string;
   estimatedHours?: number;
   snippet?: string;
@@ -50,6 +60,7 @@ export interface Roadmap {
   isPopular?: boolean;
   hasBeginnerTrack?: boolean;
   estimatedWeeks?: number;
+  prerequisites?: string[];
   relatedSlugs: string[];
   nodes: RoadmapNode[];
   faqs: RoadmapFaq[];

@@ -28,25 +28,57 @@ export function downloadRoadmapSvg(roadmap: Roadmap, statuses: Record<string, No
   const edgesXml = layout.edges
     .map((e) =>
       e.kind === 'spine'
-        ? `<path d="${e.d}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>`
-        : `<path d="${e.d}" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round"/>`
+        ? `<path d="${e.d}" fill="none" stroke="#2b78e4" stroke-width="3.5" stroke-linecap="round"/>`
+        : `<path d="${e.d}" fill="none" stroke="#2b78e4" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/>`
     )
     .join('\n');
 
-  const nodesXml = layout.positionedNodes
-    .map(({ node, x, y, w, h }) => {
-      const status = statuses[node.id] ?? 'pending';
-      let fill = node.tier === 'primary' ? '#fde047' : '#fef3c7';
-      if (status === 'done') fill = '#dcfce7';
-      else if (status === 'learning') fill = '#ffedd5';
-      else if (status === 'skipped') fill = '#e2e8f0';
+  const groupsXml = layout.groupBoxes
+    .map(
+      (gb) => `
+      <rect x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="6" fill="#ffffff" stroke="#000000" stroke-width="2.4"/>
+      ${gb.subHeaders
+        .map(
+          (sh, i) =>
+            `<text x="${sh.x}" y="${sh.y}" text-anchor="middle" font-family="'Balsamiq Sans', sans-serif" font-size="${
+              i === 0 ? '15.5' : '13'
+            }" font-weight="700" fill="#0f172a">${escapeXml(sh.text)}</text>`
+        )
+        .join('\n')}
+    `
+    )
+    .join('\n');
 
-      const textDeco = status === 'done' ? 'text-decoration="line-through"' : '';
-      const short = node.title.length > 28 ? `${node.title.slice(0, 26)}…` : node.title;
+  const phasesXml = layout.phaseAnnotations
+    .map((pa) => {
+      const approxW = Math.max(170, pa.text.length * 11 + 26);
+      return `<rect x="${pa.x - approxW / 2}" y="${pa.y - 16}" width="${approxW}" height="26" rx="6" fill="#ffffff"/>
+      <text x="${pa.x}" y="${pa.y + 3}" text-anchor="middle" font-family="'Balsamiq Sans', sans-serif" font-size="19" font-weight="700" fill="#0f172a">${escapeXml(pa.text)}</text>`;
+    })
+    .join('\n');
+
+  const nodesXml = layout.positionedNodes
+    .map(({ node, x, y, w, h, lines }) => {
+      const status = statuses[node.id] ?? 'pending';
+      const isBtn = node.tier === 'button' || Boolean(node.crossLinkSlug);
+      let fill = isBtn ? '#2a79e4' : node.tier === 'primary' ? '#fdff00' : '#ffe599';
+      if (!isBtn) {
+        if (status === 'done') fill = '#dcfce7';
+        else if (status === 'learning') fill = '#fed7aa';
+        else if (status === 'skipped') fill = '#e2e8f0';
+      }
+
+      const textDeco = status === 'done' && !isBtn ? 'text-decoration="line-through"' : '';
+      const fs = isBtn ? 13.5 : node.tier === 'primary' ? 15.5 : w < 170 ? 12.5 : 14;
+      const lh = fs + 3.5;
+      const startY = y + (h - lines.length * lh) / 2 + fs - 2;
+      const tspans = lines
+        .map((ln, idx) => `<tspan x="${x + w / 2}" dy="${idx === 0 ? 0 : lh}">${escapeXml(ln)}</tspan>`)
+        .join('');
       return `
         <g>
-          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${fill}" stroke="#0f172a" stroke-width="2.4"/>
-          <text x="${x + w / 2}" y="${y + h / 2 + 5}" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="${node.tier === 'primary' ? '700' : '600'}" fill="#0f172a" ${textDeco}>${escapeXml(short)}</text>
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${fill}" stroke="${isBtn ? '#1e40af' : '#000000'}" stroke-width="2.5"/>
+          <text x="${x + w / 2}" y="${startY}" text-anchor="middle" font-family="'Balsamiq Sans', sans-serif" font-size="${fs}" font-weight="${node.tier === 'primary' || isBtn ? '700' : '600'}" fill="${isBtn ? '#ffffff' : '#0f172a'}" ${textDeco}>${tspans}</text>
         </g>
       `;
     })
@@ -60,6 +92,8 @@ export function downloadRoadmapSvg(roadmap: Roadmap, statuses: Record<string, No
   <text x="36" y="59" font-family="sans-serif" font-size="13" fill="#cbd5e1">${escapeXml(roadmap.tagline)}</text>
   <g transform="translate(0, 74)">
     ${edgesXml}
+    ${groupsXml}
+    ${phasesXml}
     ${nodesXml}
   </g>
 </svg>`;

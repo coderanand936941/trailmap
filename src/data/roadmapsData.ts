@@ -1,5 +1,6 @@
 import type { Roadmap, RoadmapKind, RoadmapNode, ResourceLink, TopicFlashcard } from '../types/trailmap';
 import { EXTRA_ROADMAPS } from './extraRoadmapsData';
+import { FLAGSHIP_ROADMAPS } from './flagshipRoadmapsData';
 
 type SeedTopicTuple = [
   id: string,
@@ -127,7 +128,7 @@ function makeRichSpecRoadmap(
   };
 }
 
-export const INITIAL_ROADMAPS: Roadmap[] = [
+export const BASE_ROADMAPS: Roadmap[] = [
   // 1. FRONTEND DEVELOPER (Flagship deep roadmap)
   {
     slug: 'frontend',
@@ -1062,3 +1063,6 @@ export const INITIAL_ROADMAPS: Roadmap[] = [
   ], ['data-engineer', 'system-design', 'backend'], { weeks: 5 }),
   ...EXTRA_ROADMAPS,
 ];
+
+const flagshipMap = new Map(FLAGSHIP_ROADMAPS.map((r) => [r.slug, r]));
+export const INITIAL_ROADMAPS: Roadmap[] = BASE_ROADMAPS.map((r) => flagshipMap.get(r.slug) ?? r);

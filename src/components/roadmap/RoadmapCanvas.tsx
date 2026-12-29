@@ -137,11 +137,13 @@ export function RoadmapCanvas({
       </div>
 
       {/* Interactive SVG Diagram Canvas */}
-      <div className="overflow-x-auto py-6 px-2 sm:px-6 flex justify-center">
+      <div className="overflow-x-auto py-6 px-2 sm:px-6">
         <div
+          className="mx-auto"
           style={{
-            width: `${layout.width * zoom}px`,
-            minWidth: `${Math.min(620, layout.width * zoom)}px`,
+            width: zoom === 1 ? '100%' : `${layout.width * zoom}px`,
+            maxWidth: zoom === 1 ? `${layout.width}px` : undefined,
+            minWidth: zoom === 1 ? '320px' : `${layout.width * zoom}px`,
             transition: 'width 150ms ease',
           }}
         >

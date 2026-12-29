@@ -1,4 +1,5 @@
 import type { Roadmap, RoadmapKind, RoadmapNode, ResourceLink, TopicFlashcard } from '../types/trailmap';
+import { EXTRA_ROADMAPS } from './extraRoadmapsData';
 
 type SeedTopicTuple = [
   id: string,
@@ -1059,4 +1060,5 @@ export const INITIAL_ROADMAPS: Roadmap[] = [
   makeRichSpecRoadmap('kafka', 'Apache Kafka', 'skill', 'Databases', 'High-throughput event streaming: topics, partitions, consumer groups, and offsets.', [
     { title: 'Topics, Partitions & Producers', desc: 'Partition keys for ordering, acks=all durability, and retention policies.', subs: [['Consumer Groups & Exactly-Once', 'Rebalancing, dead-letter topics, and schema registries.']] },
   ], ['data-engineer', 'system-design', 'backend'], { weeks: 5 }),
+  ...EXTRA_ROADMAPS,
 ];

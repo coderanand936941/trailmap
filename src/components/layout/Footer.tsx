@@ -67,8 +67,12 @@ export function Footer() {
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Platform & Public Links</h3>
             <ul className="space-y-2 text-sm">
+              <li><Link to="/roadmaps?g=AI+%26+Agents" className="hover:text-yellow-300 transition">AI, Codex & Agents</Link></li>
               <li><Link to="/profile" className="hover:text-yellow-300 transition">Learning Passport & XP</Link></li>
+              <li><Link to="/newsletters" className="hover:text-yellow-300 transition">Newsletters</Link></li>
               <li><Link to="/teams" className="hover:text-yellow-300 transition">TrailMap for Teams</Link></li>
+              <li><Link to="/about" className="hover:text-yellow-300 transition">About & FAQs</Link></li>
+              <li><Link to="/advertise" className="hover:text-yellow-300 transition">Advertise</Link></li>
               <li><Link to="/changelog" className="hover:text-yellow-300 transition">Changelog</Link></li>
               <li><Link to="/admin" className="text-blue-400 hover:text-blue-300 font-semibold transition">Admin Studio & Scripts</Link></li>
               {footerCustomPages.map((cp) => (
@@ -83,8 +87,11 @@ export function Footer() {
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <div>
-            © {new Date().getFullYear()} {catalog.settings.brandName} · Built for developers who prefer shipping over fluff.
+          <div className="flex items-center gap-3">
+            <span>© {new Date().getFullYear()} {catalog.settings.brandName}</span>
+            <span>·</span>
+            <Link to="/terms" className="hover:text-slate-300">Terms</Link>
+            <Link to="/privacy" className="hover:text-slate-300">Privacy</Link>
           </div>
           <div className="flex items-center gap-4">
             <a

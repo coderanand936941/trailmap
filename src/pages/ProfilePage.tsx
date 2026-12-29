@@ -32,11 +32,11 @@ export function ProfilePage() {
   const radarAxes = useMemo(() => {
     const domains = [
       { label: 'Frontend', slugs: ['frontend', 'react', 'html', 'css', 'javascript', 'typescript'] },
-      { label: 'Backend', slugs: ['backend', 'nodejs', 'python', 'golang', 'rest-api'] },
-      { label: 'Databases', slugs: ['sql', 'postgresql', 'mongodb', 'redis'] },
-      { label: 'DevOps', slugs: ['devops', 'docker', 'kubernetes', 'linux', 'aws', 'ci-cd'] },
-      { label: 'Architecture', slugs: ['system-design', 'software-architect', 'dsa'] },
-      { label: 'Security & QA', slugs: ['api-security', 'cyber-security', 'qa', 'playwright-testing'] },
+      { label: 'Backend', slugs: ['backend', 'nodejs', 'python', 'golang', 'rest-api', 'spring-boot'] },
+      { label: 'AI & Agents', slugs: ['ai-engineer', 'ai-agents', 'codex', 'claude-code', 'prompt-engineering'] },
+      { label: 'DevOps', slugs: ['devops', 'docker', 'kubernetes', 'linux', 'aws', 'cloudflare'] },
+      { label: 'Architecture', slugs: ['system-design', 'software-architect', 'dsa', 'sql'] },
+      { label: 'Security & QA', slugs: ['api-security', 'ai-red-teaming', 'cyber-security', 'qa', 'playwright-testing'] },
     ];
     return domains.map((d) => {
       const relevant = catalog.roadmaps.filter((r) => d.slugs.includes(r.slug));

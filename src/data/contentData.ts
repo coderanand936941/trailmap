@@ -158,6 +158,77 @@ export const INITIAL_GUIDES: Guide[] = [
       },
     ],
   },
+  {
+    slug: 'claude-code-vs-codex-guide',
+    title: 'Claude Code vs OpenAI Codex: Choosing Your Terminal Coding Agent',
+    summary: 'Compare sandbox models, AGENTS.md vs CLAUDE.md memory files, diff workflows, and verification loops.',
+    tag: 'Guide',
+    category: 'AI & Agents',
+    readTimeMinutes: 8,
+    publishedAt: '2026-12-27',
+    sections: [
+      {
+        heading: 'Repo Memory Files: AGENTS.md & CLAUDE.md',
+        body: 'Both Codex and Claude Code perform dramatically better when your repository includes concise rules stating exact build, lint, and test commands at the root.',
+        code: '# AGENTS.md / CLAUDE.md\n- Stack: React + TypeScript + Vite\n- Verify before done: `npm run build`',
+        codeLang: 'markdown',
+        tip: 'Keep instruction files under 150 lines—concise invariants outperform massive essays.',
+      },
+      {
+        heading: 'Diff-First Verification Habit',
+        body: 'Always ask your coding agent to work in small scoped milestones, run real builds/tests after edits, and review unified git diffs before merging.',
+      },
+    ],
+  },
+  {
+    slug: 'llm-as-a-judge-observability',
+    title: 'LLM-as-a-Judge & AI Observability in Production',
+    summary: 'How to score non-deterministic LLM outputs automatically and trace token cost, latency, and tool failures.',
+    tag: 'Deep Dive',
+    category: 'AI & Agents',
+    readTimeMinutes: 9,
+    publishedAt: '2026-12-24',
+    sections: [
+      {
+        heading: 'Deterministic Assertions First, Judge Second',
+        body: 'Always check valid JSON, schema fields, latency, and banned strings deterministically before invoking an LLM judge for semantic faithfulness or tone.',
+      },
+    ],
+  },
+  {
+    slug: 'websocket-vs-sse-explained',
+    title: 'WebSockets vs Server-Sent Events (SSE): Which Should You Pick?',
+    summary: 'Stream live tokens, notifications, and dashboards cleanly without overcomplicating connection state.',
+    tag: 'Guide',
+    category: 'Backend',
+    readTimeMinutes: 6,
+    publishedAt: '2026-12-20',
+    sections: [
+      {
+        heading: 'SSE for One-Way Server Streams',
+        body: 'If only the server pushes updates (notifications, live logs, streaming text), SSE works over standard HTTP with automatic browser reconnection via EventSource.',
+        code: 'res.setHeader("Content-Type", "text/event-stream");\nres.write("data: {\\"status\\":\\"live\\"}\\n\\n");',
+        codeLang: 'ts',
+      },
+    ],
+  },
+  {
+    slug: 'python-super-init-explained',
+    title: 'Python super() and __init__ MRO Explained Clearly',
+    summary: 'Master cooperative multiple inheritance and Method Resolution Order without breaking subclasses.',
+    tag: 'Guide',
+    category: 'Python',
+    readTimeMinutes: 5,
+    publishedAt: '2026-12-15',
+    sections: [
+      {
+        heading: 'Why super() Beats Hardcoding ParentClass.__init__',
+        body: 'Using `super().__init__(...)` follows Python’s C3 linearization MRO so diamond inheritance initializes shared base classes exactly once.',
+        code: 'class Service(LoggingMixin, BaseClient):\n    def __init__(self, endpoint: str):\n        super().__init__(endpoint)',
+        codeLang: 'python',
+      },
+    ],
+  },
 ];
 
 export const INITIAL_PROJECTS: ProjectIdea[] = [
@@ -505,9 +576,140 @@ export const INITIAL_QUESTION_BANKS: QuestionBank[] = [
       },
     ],
   },
+  {
+    slug: 'ai-engineering',
+    title: 'AI Agents, Codex & Prompt Engineering Quiz',
+    category: 'AI & Agents',
+    description: 'MCP, structured outputs, RAG, prompt injection defense, and coding agent workflows.',
+    questions: [
+      {
+        id: 'ai-q1',
+        difficulty: 'Easy',
+        question: 'Why are Structured Outputs (JSON Schema) preferred over asking an LLM politely to "reply only in JSON"?',
+        options: [
+          'They reduce token pricing to zero',
+          'Constrained decoding / schema enforcement guarantees parseable payloads matching required keys and enums',
+          'They disable temperature completely',
+          'They store prompts inside localStorage',
+        ],
+        correctIndex: 1,
+        explanation: 'Schema-enforced structured outputs eliminate trailing markdown backticks and missing fields in production pipelines.',
+      },
+      {
+        id: 'ai-q2',
+        difficulty: 'Medium',
+        question: 'What is an Indirect Prompt Injection attack?',
+        options: [
+          'A user typing a long SQL query',
+          'Malicious instructions embedded inside external retrieved documents, emails, or web pages that hijack an agent’s tool calls',
+          'Using too many few-shot examples',
+          'Running a model with FP8 quantization',
+        ],
+        correctIndex: 1,
+        explanation: 'Indirect prompt injection hides attacker instructions inside untrusted retrieved content—requiring strict data/instruction separation and tool approvals.',
+      },
+      {
+        id: 'ai-q3',
+        difficulty: 'Medium',
+        question: 'What role does `AGENTS.md` or `CLAUDE.md` play in coding agents like Codex or Claude Code?',
+        options: [
+          'It compiles TypeScript faster',
+          'It stores persistent project conventions, architecture notes, and verification commands loaded into agent sessions',
+          'It replaces git commit history',
+          'It disables sandboxing',
+        ],
+        correctIndex: 1,
+        explanation: 'Project instruction files give coding agents consistent build/test commands and repo conventions across every run.',
+      },
+    ],
+  },
+  {
+    slug: 'python',
+    title: 'Python Core & AsyncIO Quiz',
+    category: 'Languages',
+    description: 'Mutables, generators, decorators, type hints, and FastAPI concurrency.',
+    questions: [
+      {
+        id: 'py-q1',
+        difficulty: 'Medium',
+        question: 'Why is `def append_item(x, items=[]):` considered a classic Python bug?',
+        options: [
+          'Lists cannot be empty in Python',
+          'Default mutable arguments are evaluated ONCE at function definition time and shared across all calls',
+          'It raises a SyntaxError in Python 3.12',
+          'Python copies the list on every call',
+        ],
+        correctIndex: 1,
+        explanation: 'Always use `items: list | None = None` and initialize `if items is None: items = []` inside the function body.',
+      },
+      {
+        id: 'py-q2',
+        difficulty: 'Easy',
+        question: 'What makes a Python generator (`yield`) memory-efficient on huge datasets?',
+        options: [
+          'It compresses values with gzip',
+          'It produces one item lazily on demand instead of materializing the entire list in RAM',
+          'It runs across all CPU cores automatically',
+          'It stores data in SQLite',
+        ],
+        correctIndex: 1,
+        explanation: 'Generators pause execution state between `yield` calls, streaming massive files or sequences in O(1) memory.',
+      },
+    ],
+  },
+  {
+    slug: 'kubernetes',
+    title: 'Kubernetes & Cloud Architecture Quiz',
+    category: 'DevOps',
+    description: 'Pods, Deployments, readiness probes, Services, and Ingress.',
+    questions: [
+      {
+        id: 'k8s-q1',
+        difficulty: 'Medium',
+        question: 'What is the difference between a Kubernetes `readinessProbe` and `livenessProbe`?',
+        options: [
+          'They are identical aliases',
+          'Readiness removes a Pod from Service traffic temporarily when unready; Liveness restarts the container when deadlocked',
+          'Liveness controls DNS records',
+          'Readiness deletes PersistentVolumes',
+        ],
+        correctIndex: 1,
+        explanation: 'Readiness gates incoming Service load balancing during warmup/overload; Liveness triggers container restarts only when a process is wedged.',
+      },
+    ],
+  },
+  {
+    slug: 'rest-api',
+    title: 'REST API Design & Auth Quiz',
+    category: 'Backend',
+    description: 'Status codes, idempotency, cursor pagination, and security hygiene.',
+    questions: [
+      {
+        id: 'api-q1',
+        difficulty: 'Medium',
+        question: 'Why should `POST /v1/payments` accept an `Idempotency-Key` header?',
+        options: [
+          'To skip TLS encryption',
+          'So safely retrying a timed-out request returns the original outcome instead of charging the user twice',
+          'To sort JSON keys alphabetically',
+          'To enable CORS preflight caching',
+        ],
+        correctIndex: 1,
+        explanation: 'Idempotency keys let servers deduplicate retried mutations cleanly over flaky networks.',
+      },
+    ],
+  },
 ];
 
 export const INITIAL_CHANGELOG: ChangelogItem[] = [
+  {
+    id: 'chg-0',
+    date: 'Dec 2026',
+    title: 'Added AI Engineer, Codex, Claude Code, AI Agents & Absolute Beginners + Full Info Pages',
+    summary: 'Expanded TrailMap to 112 interactive roadmaps plus Newsletters, Advertise, FAQs, Terms, Privacy, and 8 new 7–8m Creator Scripts.',
+    tag: 'Roadmap',
+    link: '/roadmaps?g=AI+%26+Agents',
+  },
   {
     id: 'chg-1',
     date: 'Dec 2026',

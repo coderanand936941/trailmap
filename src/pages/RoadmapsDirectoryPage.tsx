@@ -16,7 +16,7 @@ export function RoadmapsDirectoryPage() {
 
   const categories = useMemo(() => {
     const cats = Array.from(new Set(catalog.roadmaps.map((r) => r.category)));
-    return ['All', 'Bookmarked', 'Role-based', 'Skill-based', ...cats];
+    return ['All', 'New', 'Bookmarked', 'Absolute Beginners', 'AI & Agents', 'Role-based', 'Skill-based', ...cats.filter((c) => c !== 'Absolute Beginners' && c !== 'AI & Agents')];
   }, [catalog.roadmaps]);
 
   const filtered = useMemo(() => {
@@ -29,6 +29,7 @@ export function RoadmapsDirectoryPage() {
         rm.category.toLowerCase().includes(q);
       if (!matchesQ) return false;
       if (selectedCategory === 'All') return true;
+      if (selectedCategory === 'New') return Boolean(rm.isNew);
       if (selectedCategory === 'Bookmarked') return learner.favorites.includes(rm.slug);
       if (selectedCategory === 'Role-based') return rm.kind === 'role';
       if (selectedCategory === 'Skill-based') return rm.kind === 'skill';

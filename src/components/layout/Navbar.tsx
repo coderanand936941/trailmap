@@ -276,6 +276,27 @@ export function Navbar({
                   icon: Users,
                   color: 'text-indigo-400',
                 },
+                {
+                  to: '/roadmaps?g=AI+%26+Agents',
+                  title: 'AI, Codex & Agents',
+                  desc: 'AI Engineer, OpenAI Codex, Claude Code & MCP.',
+                  icon: Sparkles,
+                  color: 'text-yellow-300',
+                },
+                {
+                  to: '/newsletters',
+                  title: 'Newsletters',
+                  desc: 'Weekly digest of new roadmaps & deep dives.',
+                  icon: BookOpen,
+                  color: 'text-cyan-400',
+                },
+                {
+                  to: '/about',
+                  title: 'About & FAQs',
+                  desc: 'How TrailMap works and how progress is stored.',
+                  icon: HelpCircle,
+                  color: 'text-slate-300',
+                },
               ].map((card) => {
                 const Icon = card.icon;
                 return (

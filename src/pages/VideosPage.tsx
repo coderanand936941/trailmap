@@ -18,6 +18,23 @@ export function VideosPage() {
     return Object.entries(counts).sort((a, b) => b[1] - a[1]);
   }, [catalog.videoSlots]);
 
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = catalog.videoSlots.filter((v) => {
+      const okTrack = selectedTracks.length === 0 || selectedTracks.includes(v.roadmapSlug);
+      const okQ =
+        !q ||
+        v.title.toLowerCase().includes(q) ||
+        v.roadmapSlug.toLowerCase().includes(q) ||
+        v.conceptBrief.toLowerCase().includes(q);
+      return okTrack && okQ;
+    });
+    if (sortBy === 'shortest') {
+      return [...list].sort((a, b) => a.durationTarget.localeCompare(b.durationTarget));
+    }
+    return list;
+  }, [catalog.videoSlots, query, selectedTracks, sortBy]);
+
   if (slug) {
     const video = catalog.videoSlots.find((v) => v.id === slug || v.fileName.replace('.mp4', '') === slug);
     if (!video) {
@@ -159,23 +176,6 @@ export function VideosPage() {
       </div>
     );
   }
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = catalog.videoSlots.filter((v) => {
-      const okTrack = selectedTracks.length === 0 || selectedTracks.includes(v.roadmapSlug);
-      const okQ =
-        !q ||
-        v.title.toLowerCase().includes(q) ||
-        v.roadmapSlug.toLowerCase().includes(q) ||
-        v.conceptBrief.toLowerCase().includes(q);
-      return okTrack && okQ;
-    });
-    if (sortBy === 'shortest') {
-      return [...list].sort((a, b) => a.durationTarget.localeCompare(b.durationTarget));
-    }
-    return list;
-  }, [catalog.videoSlots, query, selectedTracks, sortBy]);
 
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-10 px-4">

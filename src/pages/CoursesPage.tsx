@@ -33,6 +33,31 @@ export function CoursesPage() {
   const [sortBy, setSortBy] = useState<'featured' | 'most-lessons' | 'shortest'>('featured');
   const [openChapterSlug, setOpenChapterSlug] = useState<string | null>(null);
 
+  // DIRECTORY FILTER (declared above early returns to satisfy Rules of Hooks)
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = COURSES_AND_PACKS.filter((c) => {
+      const okType = typeFilter === 'all' || c.type === typeFilter;
+      const okQ =
+        !q ||
+        c.title.toLowerCase().includes(q) ||
+        c.description.toLowerCase().includes(q) ||
+        c.category.toLowerCase().includes(q);
+      return okType && okQ;
+    });
+    if (sortBy === 'most-lessons') {
+      return [...list].sort(
+        (a, b) =>
+          b.chapters.reduce((s, ch) => s + ch.lessons.length, 0) -
+          a.chapters.reduce((s, ch) => s + ch.lessons.length, 0)
+      );
+    }
+    if (sortBy === 'shortest') {
+      return [...list].sort((a, b) => a.durationLabel.localeCompare(b.durationLabel));
+    }
+    return list;
+  }, [query, typeFilter, sortBy]);
+
   // COURSE / LESSON PLAYER VIEW
   if (slug) {
     const course = COURSES_AND_PACKS.find((c) => c.slug === slug);
@@ -332,30 +357,6 @@ export function CoursesPage() {
   }
 
   // DIRECTORY VIEW (/packs)
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = COURSES_AND_PACKS.filter((c) => {
-      const okType = typeFilter === 'all' || c.type === typeFilter;
-      const okQ =
-        !q ||
-        c.title.toLowerCase().includes(q) ||
-        c.description.toLowerCase().includes(q) ||
-        c.category.toLowerCase().includes(q);
-      return okType && okQ;
-    });
-    if (sortBy === 'most-lessons') {
-      return [...list].sort(
-        (a, b) =>
-          b.chapters.reduce((s, ch) => s + ch.lessons.length, 0) -
-          a.chapters.reduce((s, ch) => s + ch.lessons.length, 0)
-      );
-    }
-    if (sortBy === 'shortest') {
-      return [...list].sort((a, b) => a.durationLabel.localeCompare(b.durationLabel));
-    }
-    return list;
-  }, [query, typeFilter, sortBy]);
-
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-10 px-4">
       <div className="max-w-7xl mx-auto space-y-6">

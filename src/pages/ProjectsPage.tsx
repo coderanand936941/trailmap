@@ -13,15 +13,21 @@ import {
 import { useCatalog } from '../store/useCatalogStore';
 import { useLearner } from '../store/useLearnerStore';
 import { useToast } from '../components/layout/ToastProvider';
+import { useBilingualProjects } from '../utils/useKnowledgePack';
+import { LangSwitcher } from '../components/common/LangSwitcher';
+import { YouTubeEmbedCard } from '../components/common/YouTubeEmbedCard';
+import { renderFormattedText, showHi } from '../utils/topicMarkdown';
 
 export function ProjectsPage() {
   const { slug } = useParams<{ slug?: string }>();
   const { catalog } = useCatalog();
   const { learner, toggleProjectStep, saveProjectRepo, toggleProjectDone } = useLearner();
   const { pushToast } = useToast();
+  const bilingualProjects = useBilingualProjects();
   const [difficulty, setDifficulty] = useState<'All' | 'Beginner' | 'Intermediate' | 'Advanced'>('All');
   const [trackFilter, setTrackFilter] = useState<string>('All');
   const [repoInput, setRepoInput] = useState('');
+  const lang = learner.preferredLang || 'both';
 
   const tracks = useMemo(
     () => ['All', ...Array.from(new Set(catalog.projects.map((p) => p.roadmapSlug)))],
@@ -47,15 +53,20 @@ export function ProjectsPage() {
       ? Math.round((checkedCount / proj.requirements.length) * 100)
       : 0;
 
+    const pBi = bilingualProjects?.[proj.slug];
+
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-8 px-4">
         <div className="max-w-4xl mx-auto space-y-6">
-          <Link
-            to="/projects"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-950"
-          >
-            <ArrowLeft className="h-4 w-4" /> All Project Ideas
-          </Link>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link
+              to="/projects"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-950"
+            >
+              <ArrowLeft className="h-4 w-4" /> All Project Ideas
+            </Link>
+            <LangSwitcher />
+          </div>
 
           <div className="rounded-2xl border-2 border-slate-900 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-[4px_4px_0px_0px_#0f172a] dark:shadow-none space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -93,6 +104,13 @@ export function ProjectsPage() {
 
             <h1 className="text-2xl sm:text-3xl font-extrabold font-casual">{proj.title}</h1>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{proj.summary}</p>
+            {showHi(lang) && pBi && (
+              <div className="rounded-xl bg-amber-50/50 dark:bg-amber-950/10 border border-amber-200/70 dark:border-amber-900/40 p-4 text-xs sm:text-sm space-y-1.5">
+                <div className="font-bold text-amber-800 dark:text-amber-300">🇮🇳 {pBi.titleHi}</div>
+                <div>{renderFormattedText(pBi.summaryHi)}</div>
+                <div className="text-slate-600 dark:text-slate-300 pt-1">{renderFormattedText(pBi.architectureHintHi)}</div>
+              </div>
+            )}
 
             <div className="flex flex-wrap gap-1.5">
               {proj.skills.map((s) => (
@@ -164,6 +182,10 @@ export function ProjectsPage() {
               </p>
             </div>
           </div>
+
+          {pBi && pBi.youtubeVideos.length > 0 && (
+            <YouTubeEmbedCard videos={pBi.youtubeVideos} preferredLang={lang} heading="Related Project Video Tutorials (EN & HI)" />
+          )}
 
           {/* Solution Link Tracker */}
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-3">

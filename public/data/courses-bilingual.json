@@ -1,0 +1,805 @@
+{
+  "system-design-foundations": {
+    "titleHi": "सिस्टम डिज़ाइन Foundations",
+    "descriptionHi": "System Design का मतलब असली ट्रैफ़िक और बजट सीमाओं के अंदर Latency, Consistency, Availability और सरलता के बीच सही संतुलन बनाना है। बड़े सिस्टम में सीधे माइक्रोसर्विस के बॉक्स बनाने से पहले अनुभवी इंजीनियर QPS, स्टोरेज, रीड/राइट अनुपात और फेलियर पॉइंट्स का गणित निकालते हैं—और हमेशा सबसे सरल मजबूत आर्किटेक्चर से शुरुआत करते हैं।",
+    "lessons": {
+      "what-is-system-design": {
+        "titleHi": "क्या है सिस्टम डिज़ाइन & Trade-Off Thinking",
+        "introEn": "System Design is the art of trading latency, consistency, availability, fault tolerance, and engineering complexity under real traffic constraints. Before drawing microservices boxes, great engineers quantify QPS, storage growth, read/write ratios, and failure modes—choosing the simplest architecture (modular monolith + cache + read replica) until scale demands partitioning or event queues.",
+        "introHi": "System Design का मतलब असली ट्रैफ़िक और बजट सीमाओं के अंदर Latency, Consistency, Availability और सरलता के बीच सही संतुलन बनाना है। बड़े सिस्टम में सीधे माइक्रोसर्विस के बॉक्स बनाने से पहले अनुभवी इंजीनियर QPS, स्टोरेज, रीड/राइट अनुपात और फेलियर पॉइंट्स का गणित निकालते हैं—और हमेशा सबसे सरल मजबूत आर्किटेक्चर से शुरुआत करते हैं।",
+        "howItWorksEn": "Horizontal scale places stateless API servers behind L4/L7 Load Balancers using health checks and consistent hashing where sticky routing helps; hot reads sit in CDNs and Redis caches; writes scale via asynchronous queues (Kafka/SQS), database read replicas, and eventually horizontal sharding (`hash(tenant_id) % N`) while balancing CAP/PACELC guarantees.",
+        "howItWorksHi": "हॉरिजॉन्टल स्केलिंग में स्टेटलेस ऐप सर्वर्स को Load Balancer के पीछे चलाया जाता है, हॉट रीड डेटा को CDN और Redis कैश में रखा जाता है, भारी बैकग्राउंड काम Kafka/SQS क्यू पर भेजे जाते हैं, और बहुत बड़े पैमाने पर डेटाबेस Read Replicas व Sharding (`hash(tenant_id) % N`) जोड़े जाते हैं।",
+        "stepsEn": [
+          "Clarify functional features AND non-functional targets upfront (DAU, avg/peak QPS, p99 latency, 99.9% vs 99.99% SLA, data retention).",
+          "Run quick back-of-the-envelope capacity estimates (`1M DAU * 10 reqs / 86,400 ≈ 115 avg QPS`, peak ≈ 3x–5x) to justify caching or partitioning.",
+          "Start from a single clean architecture (Client -> CDN/LB -> Stateless App -> Primary DB), then introduce Redis, async queues, or shards strictly at measured bottlenecks.",
+          "Protect upstream services with Token Bucket / Sliding Window rate limiters, circuit breakers, timeouts, and exponential backoff + jitter.",
+          "Design observability from step 1: Golden Signals (Latency, Traffic, Errors, Saturation) + distributed trace IDs."
+        ],
+        "stepsHi": [
+          "शुरुआत में ही Functional फीचर्स और Non-Functional टारगेट्स (DAU, QPS, p99 लेटेंसी, 99.9% उपलब्धता) तय करें।",
+          "तुरंत अनुमानित गणित लगाएँ (`10 लाख DAU * 10 reqs / 86,400 ≈ 115 औसत QPS`, पीक ~3x–5x) ताकि हर डिज़ाइन निर्णय आंकड़ों पर आधारित हो।",
+          "पहले सरल मॉड्यूल (Client -> LB -> Server -> DB) बनाएँ और फिर मापे गए बॉटलनेक पर ही Redis, क्यू या शार्डिंग जोड़ें।",
+          "सिस्टम को ओवरलोड से बचाने के लिए Token Bucket रेट-लिमिटर, टाइमआउट, सर्किट ब्रेकर और Exponential Backoff + Jitter लगाएँ।",
+          "पहले दिन से 4 Golden Signals (Latency, Traffic, Errors, Saturation) की मॉनिटरिंग जोड़ें।"
+        ],
+        "pitfallsEn": [
+          "Jumping straight to 12 microservices and Kubernetes on day 1 for a 100-user MVP (\"resume-driven design\").",
+          "Retrying failed downstream requests immediately without exponential backoff + random jitter, amplifying outages into retry storms.",
+          "Sharding on monotonic auto-increment IDs or low-cardinality booleans, creating hot shards.",
+          "Forgetting replication lag—reading stale data right after a user updates their own profile."
+        ],
+        "pitfallsHi": [
+          "शुरुआती 100 यूज़र्स वाले प्रोजेक्ट में ही बिना ज़रूरत 10 माइक्रोसर्विस और Kafka जोड़ लेना।",
+          "फेल हुई रिक्वेस्ट को बिना इंतज़ार/जिटर के तुरंत बार-बार रीट्राई करके Retry Storm खड़ा कर देना।",
+          "गलत शार्ड की चुनने से किसी एक डेटाबेस सर्वर पर 90% लोड (Hot Shard) आ जाना।",
+          "रीड रेप्लिका के लैग को नज़रअंदाज़ करना जिससे यूज़र को खुद का अपडेट तुरंत न दिखे।"
+        ],
+        "youtubeVideos": [
+          {
+            "videoId": "jgpVdJB2sKQ",
+            "url": "https://www.youtube.com/watch?v=jgpVdJB2sKQ",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/jgpVdJB2sKQ",
+            "title": "Redis Crash Course",
+            "channel": "Web Dev Simplified",
+            "lang": "en"
+          },
+          {
+            "videoId": "lFeYU31TnQ8",
+            "url": "https://www.youtube.com/watch?v=lFeYU31TnQ8",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/lFeYU31TnQ8",
+            "title": "System Design for Beginners",
+            "channel": "Piyush Garg",
+            "lang": "hi"
+          },
+          {
+            "videoId": "nqU-ff5ENKo",
+            "url": "https://www.youtube.com/watch?v=nqU-ff5ENKo",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/nqU-ff5ENKo",
+            "title": "Kafka Crash Course in Hindi: Zero to Interview-Ready",
+            "channel": "Saurabh at Scale",
+            "lang": "hi"
+          }
+        ]
+      },
+      "vertical-vs-horizontal-scaling": {
+        "titleHi": "Vertical vs Horizontal Scaling & Load Balancers — हिंदी गाइड",
+        "introEn": "System Design is the art of trading latency, consistency, availability, fault tolerance, and engineering complexity under real traffic constraints. Before drawing microservices boxes, great engineers quantify QPS, storage growth, read/write ratios, and failure modes—choosing the simplest architecture (modular monolith + cache + read replica) until scale demands partitioning or event queues.",
+        "introHi": "System Design का मतलब असली ट्रैफ़िक और बजट सीमाओं के अंदर Latency, Consistency, Availability और सरलता के बीच सही संतुलन बनाना है। बड़े सिस्टम में सीधे माइक्रोसर्विस के बॉक्स बनाने से पहले अनुभवी इंजीनियर QPS, स्टोरेज, रीड/राइट अनुपात और फेलियर पॉइंट्स का गणित निकालते हैं—और हमेशा सबसे सरल मजबूत आर्किटेक्चर से शुरुआत करते हैं।",
+        "howItWorksEn": "Horizontal scale places stateless API servers behind L4/L7 Load Balancers using health checks and consistent hashing where sticky routing helps; hot reads sit in CDNs and Redis caches; writes scale via asynchronous queues (Kafka/SQS), database read replicas, and eventually horizontal sharding (`hash(tenant_id) % N`) while balancing CAP/PACELC guarantees.",
+        "howItWorksHi": "हॉरिजॉन्टल स्केलिंग में स्टेटलेस ऐप सर्वर्स को Load Balancer के पीछे चलाया जाता है, हॉट रीड डेटा को CDN और Redis कैश में रखा जाता है, भारी बैकग्राउंड काम Kafka/SQS क्यू पर भेजे जाते हैं, और बहुत बड़े पैमाने पर डेटाबेस Read Replicas व Sharding (`hash(tenant_id) % N`) जोड़े जाते हैं।",
+        "stepsEn": [
+          "Clarify functional features AND non-functional targets upfront (DAU, avg/peak QPS, p99 latency, 99.9% vs 99.99% SLA, data retention).",
+          "Run quick back-of-the-envelope capacity estimates (`1M DAU * 10 reqs / 86,400 ≈ 115 avg QPS`, peak ≈ 3x–5x) to justify caching or partitioning.",
+          "Start from a single clean architecture (Client -> CDN/LB -> Stateless App -> Primary DB), then introduce Redis, async queues, or shards strictly at measured bottlenecks.",
+          "Protect upstream services with Token Bucket / Sliding Window rate limiters, circuit breakers, timeouts, and exponential backoff + jitter.",
+          "Design observability from step 1: Golden Signals (Latency, Traffic, Errors, Saturation) + distributed trace IDs."
+        ],
+        "stepsHi": [
+          "शुरुआत में ही Functional फीचर्स और Non-Functional टारगेट्स (DAU, QPS, p99 लेटेंसी, 99.9% उपलब्धता) तय करें।",
+          "तुरंत अनुमानित गणित लगाएँ (`10 लाख DAU * 10 reqs / 86,400 ≈ 115 औसत QPS`, पीक ~3x–5x) ताकि हर डिज़ाइन निर्णय आंकड़ों पर आधारित हो।",
+          "पहले सरल मॉड्यूल (Client -> LB -> Server -> DB) बनाएँ और फिर मापे गए बॉटलनेक पर ही Redis, क्यू या शार्डिंग जोड़ें।",
+          "सिस्टम को ओवरलोड से बचाने के लिए Token Bucket रेट-लिमिटर, टाइमआउट, सर्किट ब्रेकर और Exponential Backoff + Jitter लगाएँ।",
+          "पहले दिन से 4 Golden Signals (Latency, Traffic, Errors, Saturation) की मॉनिटरिंग जोड़ें।"
+        ],
+        "pitfallsEn": [
+          "Jumping straight to 12 microservices and Kubernetes on day 1 for a 100-user MVP (\"resume-driven design\").",
+          "Retrying failed downstream requests immediately without exponential backoff + random jitter, amplifying outages into retry storms.",
+          "Sharding on monotonic auto-increment IDs or low-cardinality booleans, creating hot shards.",
+          "Forgetting replication lag—reading stale data right after a user updates their own profile."
+        ],
+        "pitfallsHi": [
+          "शुरुआती 100 यूज़र्स वाले प्रोजेक्ट में ही बिना ज़रूरत 10 माइक्रोसर्विस और Kafka जोड़ लेना।",
+          "फेल हुई रिक्वेस्ट को बिना इंतज़ार/जिटर के तुरंत बार-बार रीट्राई करके Retry Storm खड़ा कर देना।",
+          "गलत शार्ड की चुनने से किसी एक डेटाबेस सर्वर पर 90% लोड (Hot Shard) आ जाना।",
+          "रीड रेप्लिका के लैग को नज़रअंदाज़ करना जिससे यूज़र को खुद का अपडेट तुरंत न दिखे।"
+        ],
+        "youtubeVideos": [
+          {
+            "videoId": "vLnPwxZdW4Y",
+            "url": "https://www.youtube.com/watch?v=vLnPwxZdW4Y",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/vLnPwxZdW4Y",
+            "title": "C++ Tutorial for Beginners - Full Course",
+            "channel": "freeCodeCamp.org",
+            "lang": "en"
+          },
+          {
+            "videoId": "j8nAHeVKL08",
+            "url": "https://www.youtube.com/watch?v=j8nAHeVKL08",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/j8nAHeVKL08",
+            "title": "C++ Tutorial for Beginners in Hindi #1 | Introduction to C++, Installing VS Code & g++",
+            "channel": "CodeWithHarry",
+            "lang": "hi"
+          },
+          {
+            "videoId": "lFeYU31TnQ8",
+            "url": "https://www.youtube.com/watch?v=lFeYU31TnQ8",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/lFeYU31TnQ8",
+            "title": "System Design for Beginners",
+            "channel": "Piyush Garg",
+            "lang": "hi"
+          }
+        ]
+      },
+      "redis-cache-aside-patterns": {
+        "titleHi": "Redis Cache-Aside, TTL Jitter & Stampede Prevention — हिंदी गाइड",
+        "introEn": "Data infrastructure turns raw records into millisecond queries and reliable event streams: PostgreSQL gives ACID transactions, MVCC snapshot isolation, CTEs, window functions, and B-Tree/GIN/HNSW indexes; Redis powers sub-millisecond in-memory caching & rate limits; MongoDB excels at flexible JSON documents; and Apache Kafka decouples high-throughput event pipelines with durable partitioned logs.",
+        "introHi": "डेटाबेस और स्ट्रीमिंग सिस्टम हर स्केलेबल ऐप का आधार हैं: PostgreSQL मजबूत ACID ट्रांजैक्शन, MVCC, Window Functions और B-Tree/GIN इंडेक्स देता है; Redis मिलीसेकंड से भी कम समय में कैशिंग और रेट-लिमिटिंग संभालता है; MongoDB लचीले JSON डॉक्यूमेंट्स रखता है; और Apache Kafka इवेंट डेटा को तेज़ी से माइक्रोसर्विसेज में प्रवाहित करता है।",
+        "howItWorksEn": "Relational engines like Postgres write every mutation to a Write-Ahead Log (WAL) before updating heap pages, keeping old row versions (tuples) alive via MVCC so readers never block writers (cleaned later by Autovacuum). Indexes build sorted B-Tree or inverted lookup structures that eliminate O(N) Sequential Scans when verified via `EXPLAIN ANALYZE`.",
+        "howItWorksHi": "PostgreSQL जैसा रिलेशनल इंजन हर बदलाव को पहले Write-Ahead Log (WAL) में लिखता है और MVCC तकनीक से पुराने रो वर्ज़न सुरक्षित रखकर बिना लॉक किए रीडिंग होने देता है (जिसे बाद में Autovacuum साफ करता है)। सही इंडेक्स O(N) पूरे टेबल स्कैन को बदलकर O(log N) इंडेक्स स्कैन बना देते हैं।",
+        "stepsEn": [
+          "Inspect slow SQL queries with `EXPLAIN (ANALYZE, BUFFERS)` first—never guess why a query lags.",
+          "Create composite B-Tree indexes matching equality columns first (`tenant_id`) and range/sort columns second (`created_at DESC`).",
+          "Avoid N+1 query explosions in ORMs and GraphQL resolvers by eager-loading joins or batching with DataLoader.",
+          "For Redis caching (`cache-aside`), always pair TTLs with small random jitter (`300s + random`) to prevent stampedes.",
+          "Always handle database pool limits (PgBouncer/max pool size) and wrap multi-step balance mutations inside ACID `BEGIN ... COMMIT` transactions."
+        ],
+        "stepsHi": [
+          "किसी भी धीमी SQL क्वेरी पर अंदाज़ा लगाने की बजाय सबसे पहले `EXPLAIN (ANALYZE, BUFFERS)` चलाकर प्लान देखें।",
+          "Composite Index में पहले बराबर तुलना (`tenant_id = ?`) और बाद में रेंज/सॉर्ट (`created_at DESC`) कॉलम रखें।",
+          "ORM लूप्स या GraphQL रिज़ॉल्वर में N+1 क्वेरी समस्या से बचने के लिए `JOIN`, `IN (...)` या DataLoader इस्तेमाल करें।",
+          "Redis कैश में हर बार TTL के साथ थोड़ा रैंडम जिटर (jitter) जोड़ें ताकि एक साथ हज़ारों कीज़ एक्सपायर न हों।",
+          "पैसे या स्टॉक जैसे संवेदनशील बदलाव हमेशा `BEGIN ... COMMIT` ट्रांजैक्शन के अंदर करें।"
+        ],
+        "pitfallsEn": [
+          "Adding an index to every column indiscriminately, slowing down `INSERT`/`UPDATE` writes and bloating RAM.",
+          "Using `CREATE INDEX` without `CONCURRENTLY` on huge live tables, locking production writes.",
+          "Ignoring GraphQL query depth limits & DataLoader batching, allowing nested DoS queries.",
+          "Treating Redis as primary durable storage without persistence (RDB/AOF) or fallback logic."
+        ],
+        "pitfallsHi": [
+          "हर कॉलम पर अंधाधुंध इंडेक्स बनाना, जिससे `INSERT`/`UPDATE` धीमे हो जाते हैं।",
+          "लाइव भारी टेबल पर `CONCURRENTLY` के बिना इंडेक्स बनाकर पूरा डेटाबेस लॉक कर देना।",
+          "GraphQL में क्वेरी डेप्थ लिमिट न रखने से नेस्टेड DoS अटैक का खतरा होना।",
+          "Redis को बिना बैकअप या फॉलबैक के मुख्य स्थायी डेटाबेस मान लेना।"
+        ],
+        "youtubeVideos": [
+          {
+            "videoId": "jgpVdJB2sKQ",
+            "url": "https://www.youtube.com/watch?v=jgpVdJB2sKQ",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/jgpVdJB2sKQ",
+            "title": "Redis Crash Course",
+            "channel": "Web Dev Simplified",
+            "lang": "en"
+          },
+          {
+            "videoId": "nqU-ff5ENKo",
+            "url": "https://www.youtube.com/watch?v=nqU-ff5ENKo",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/nqU-ff5ENKo",
+            "title": "Kafka Crash Course in Hindi: Zero to Interview-Ready",
+            "channel": "Saurabh at Scale",
+            "lang": "hi"
+          },
+          {
+            "videoId": "lFeYU31TnQ8",
+            "url": "https://www.youtube.com/watch?v=lFeYU31TnQ8",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/lFeYU31TnQ8",
+            "title": "System Design for Beginners",
+            "channel": "Piyush Garg",
+            "lang": "hi"
+          }
+        ]
+      },
+      "replication-and-sharding": {
+        "titleHi": "Read Replicas, Sharding Keys & CAP Theorem — हिंदी गाइड",
+        "introEn": "System Design is the art of trading latency, consistency, availability, fault tolerance, and engineering complexity under real traffic constraints. Before drawing microservices boxes, great engineers quantify QPS, storage growth, read/write ratios, and failure modes—choosing the simplest architecture (modular monolith + cache + read replica) until scale demands partitioning or event queues.",
+        "introHi": "System Design का मतलब असली ट्रैफ़िक और बजट सीमाओं के अंदर Latency, Consistency, Availability और सरलता के बीच सही संतुलन बनाना है। बड़े सिस्टम में सीधे माइक्रोसर्विस के बॉक्स बनाने से पहले अनुभवी इंजीनियर QPS, स्टोरेज, रीड/राइट अनुपात और फेलियर पॉइंट्स का गणित निकालते हैं—और हमेशा सबसे सरल मजबूत आर्किटेक्चर से शुरुआत करते हैं।",
+        "howItWorksEn": "Horizontal scale places stateless API servers behind L4/L7 Load Balancers using health checks and consistent hashing where sticky routing helps; hot reads sit in CDNs and Redis caches; writes scale via asynchronous queues (Kafka/SQS), database read replicas, and eventually horizontal sharding (`hash(tenant_id) % N`) while balancing CAP/PACELC guarantees.",
+        "howItWorksHi": "हॉरिजॉन्टल स्केलिंग में स्टेटलेस ऐप सर्वर्स को Load Balancer के पीछे चलाया जाता है, हॉट रीड डेटा को CDN और Redis कैश में रखा जाता है, भारी बैकग्राउंड काम Kafka/SQS क्यू पर भेजे जाते हैं, और बहुत बड़े पैमाने पर डेटाबेस Read Replicas व Sharding (`hash(tenant_id) % N`) जोड़े जाते हैं।",
+        "stepsEn": [
+          "Clarify functional features AND non-functional targets upfront (DAU, avg/peak QPS, p99 latency, 99.9% vs 99.99% SLA, data retention).",
+          "Run quick back-of-the-envelope capacity estimates (`1M DAU * 10 reqs / 86,400 ≈ 115 avg QPS`, peak ≈ 3x–5x) to justify caching or partitioning.",
+          "Start from a single clean architecture (Client -> CDN/LB -> Stateless App -> Primary DB), then introduce Redis, async queues, or shards strictly at measured bottlenecks.",
+          "Protect upstream services with Token Bucket / Sliding Window rate limiters, circuit breakers, timeouts, and exponential backoff + jitter.",
+          "Design observability from step 1: Golden Signals (Latency, Traffic, Errors, Saturation) + distributed trace IDs."
+        ],
+        "stepsHi": [
+          "शुरुआत में ही Functional फीचर्स और Non-Functional टारगेट्स (DAU, QPS, p99 लेटेंसी, 99.9% उपलब्धता) तय करें।",
+          "तुरंत अनुमानित गणित लगाएँ (`10 लाख DAU * 10 reqs / 86,400 ≈ 115 औसत QPS`, पीक ~3x–5x) ताकि हर डिज़ाइन निर्णय आंकड़ों पर आधारित हो।",
+          "पहले सरल मॉड्यूल (Client -> LB -> Server -> DB) बनाएँ और फिर मापे गए बॉटलनेक पर ही Redis, क्यू या शार्डिंग जोड़ें।",
+          "सिस्टम को ओवरलोड से बचाने के लिए Token Bucket रेट-लिमिटर, टाइमआउट, सर्किट ब्रेकर और Exponential Backoff + Jitter लगाएँ।",
+          "पहले दिन से 4 Golden Signals (Latency, Traffic, Errors, Saturation) की मॉनिटरिंग जोड़ें।"
+        ],
+        "pitfallsEn": [
+          "Jumping straight to 12 microservices and Kubernetes on day 1 for a 100-user MVP (\"resume-driven design\").",
+          "Retrying failed downstream requests immediately without exponential backoff + random jitter, amplifying outages into retry storms.",
+          "Sharding on monotonic auto-increment IDs or low-cardinality booleans, creating hot shards.",
+          "Forgetting replication lag—reading stale data right after a user updates their own profile."
+        ],
+        "pitfallsHi": [
+          "शुरुआती 100 यूज़र्स वाले प्रोजेक्ट में ही बिना ज़रूरत 10 माइक्रोसर्विस और Kafka जोड़ लेना।",
+          "फेल हुई रिक्वेस्ट को बिना इंतज़ार/जिटर के तुरंत बार-बार रीट्राई करके Retry Storm खड़ा कर देना।",
+          "गलत शार्ड की चुनने से किसी एक डेटाबेस सर्वर पर 90% लोड (Hot Shard) आ जाना।",
+          "रीड रेप्लिका के लैग को नज़रअंदाज़ करना जिससे यूज़र को खुद का अपडेट तुरंत न दिखे।"
+        ],
+        "youtubeVideos": [
+          {
+            "videoId": "jgpVdJB2sKQ",
+            "url": "https://www.youtube.com/watch?v=jgpVdJB2sKQ",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/jgpVdJB2sKQ",
+            "title": "Redis Crash Course",
+            "channel": "Web Dev Simplified",
+            "lang": "en"
+          },
+          {
+            "videoId": "nqU-ff5ENKo",
+            "url": "https://www.youtube.com/watch?v=nqU-ff5ENKo",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/nqU-ff5ENKo",
+            "title": "Kafka Crash Course in Hindi: Zero to Interview-Ready",
+            "channel": "Saurabh at Scale",
+            "lang": "hi"
+          },
+          {
+            "videoId": "lFeYU31TnQ8",
+            "url": "https://www.youtube.com/watch?v=lFeYU31TnQ8",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/lFeYU31TnQ8",
+            "title": "System Design for Beginners",
+            "channel": "Piyush Garg",
+            "lang": "hi"
+          }
+        ]
+      }
+    }
+  },
+  "sql-mastery": {
+    "titleHi": "SQL & PostgreSQL डेटाबेस Mastery",
+    "descriptionHi": "डेटाबेस और स्ट्रीमिंग सिस्टम हर स्केलेबल ऐप का आधार हैं: PostgreSQL मजबूत ACID ट्रांजैक्शन, MVCC, Window Functions और B-Tree/GIN इंडेक्स देता है; Redis मिलीसेकंड से भी कम समय में कैशिंग और रेट-लिमिटिंग संभालता है; MongoDB लचीले JSON डॉक्यूमेंट्स रखता है; और Apache Kafka इवेंट डेटा को तेज़ी से माइक्रोसर्विसेज में प्रवाहित करता है।",
+    "lessons": {
+      "query-foundations": {
+        "titleHi": "Query Execution Order, Joins & Null Safety — हिंदी गाइड",
+        "introEn": "Data infrastructure turns raw records into millisecond queries and reliable event streams: PostgreSQL gives ACID transactions, MVCC snapshot isolation, CTEs, window functions, and B-Tree/GIN/HNSW indexes; Redis powers sub-millisecond in-memory caching & rate limits; MongoDB excels at flexible JSON documents; and Apache Kafka decouples high-throughput event pipelines with durable partitioned logs.",
+        "introHi": "डेटाबेस और स्ट्रीमिंग सिस्टम हर स्केलेबल ऐप का आधार हैं: PostgreSQL मजबूत ACID ट्रांजैक्शन, MVCC, Window Functions और B-Tree/GIN इंडेक्स देता है; Redis मिलीसेकंड से भी कम समय में कैशिंग और रेट-लिमिटिंग संभालता है; MongoDB लचीले JSON डॉक्यूमेंट्स रखता है; और Apache Kafka इवेंट डेटा को तेज़ी से माइक्रोसर्विसेज में प्रवाहित करता है।",
+        "howItWorksEn": "Relational engines like Postgres write every mutation to a Write-Ahead Log (WAL) before updating heap pages, keeping old row versions (tuples) alive via MVCC so readers never block writers (cleaned later by Autovacuum). Indexes build sorted B-Tree or inverted lookup structures that eliminate O(N) Sequential Scans when verified via `EXPLAIN ANALYZE`.",
+        "howItWorksHi": "PostgreSQL जैसा रिलेशनल इंजन हर बदलाव को पहले Write-Ahead Log (WAL) में लिखता है और MVCC तकनीक से पुराने रो वर्ज़न सुरक्षित रखकर बिना लॉक किए रीडिंग होने देता है (जिसे बाद में Autovacuum साफ करता है)। सही इंडेक्स O(N) पूरे टेबल स्कैन को बदलकर O(log N) इंडेक्स स्कैन बना देते हैं।",
+        "stepsEn": [
+          "Inspect slow SQL queries with `EXPLAIN (ANALYZE, BUFFERS)` first—never guess why a query lags.",
+          "Create composite B-Tree indexes matching equality columns first (`tenant_id`) and range/sort columns second (`created_at DESC`).",
+          "Avoid N+1 query explosions in ORMs and GraphQL resolvers by eager-loading joins or batching with DataLoader.",
+          "For Redis caching (`cache-aside`), always pair TTLs with small random jitter (`300s + random`) to prevent stampedes.",
+          "Always handle database pool limits (PgBouncer/max pool size) and wrap multi-step balance mutations inside ACID `BEGIN ... COMMIT` transactions."
+        ],
+        "stepsHi": [
+          "किसी भी धीमी SQL क्वेरी पर अंदाज़ा लगाने की बजाय सबसे पहले `EXPLAIN (ANALYZE, BUFFERS)` चलाकर प्लान देखें।",
+          "Composite Index में पहले बराबर तुलना (`tenant_id = ?`) और बाद में रेंज/सॉर्ट (`created_at DESC`) कॉलम रखें।",
+          "ORM लूप्स या GraphQL रिज़ॉल्वर में N+1 क्वेरी समस्या से बचने के लिए `JOIN`, `IN (...)` या DataLoader इस्तेमाल करें।",
+          "Redis कैश में हर बार TTL के साथ थोड़ा रैंडम जिटर (jitter) जोड़ें ताकि एक साथ हज़ारों कीज़ एक्सपायर न हों।",
+          "पैसे या स्टॉक जैसे संवेदनशील बदलाव हमेशा `BEGIN ... COMMIT` ट्रांजैक्शन के अंदर करें।"
+        ],
+        "pitfallsEn": [
+          "Adding an index to every column indiscriminately, slowing down `INSERT`/`UPDATE` writes and bloating RAM.",
+          "Using `CREATE INDEX` without `CONCURRENTLY` on huge live tables, locking production writes.",
+          "Ignoring GraphQL query depth limits & DataLoader batching, allowing nested DoS queries.",
+          "Treating Redis as primary durable storage without persistence (RDB/AOF) or fallback logic."
+        ],
+        "pitfallsHi": [
+          "हर कॉलम पर अंधाधुंध इंडेक्स बनाना, जिससे `INSERT`/`UPDATE` धीमे हो जाते हैं।",
+          "लाइव भारी टेबल पर `CONCURRENTLY` के बिना इंडेक्स बनाकर पूरा डेटाबेस लॉक कर देना।",
+          "GraphQL में क्वेरी डेप्थ लिमिट न रखने से नेस्टेड DoS अटैक का खतरा होना।",
+          "Redis को बिना बैकअप या फॉलबैक के मुख्य स्थायी डेटाबेस मान लेना।"
+        ],
+        "youtubeVideos": [
+          {
+            "videoId": "qw--VYLpxG4",
+            "url": "https://www.youtube.com/watch?v=qw--VYLpxG4",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/qw--VYLpxG4",
+            "title": "Learn PostgreSQL Tutorial - Full Course for Beginners",
+            "channel": "freeCodeCamp.org",
+            "lang": "en"
+          },
+          {
+            "videoId": "yE6tIle64tU",
+            "url": "https://www.youtube.com/watch?v=yE6tIle64tU",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/yE6tIle64tU",
+            "title": "SQL Full Course in Hindi (2027) | Complete MySQL Tutorial for Beginners in 1 Video + Free Notes",
+            "channel": "CodeWithHarry",
+            "lang": "hi"
+          },
+          {
+            "videoId": "HXV3zeQKqGY",
+            "url": "https://www.youtube.com/watch?v=HXV3zeQKqGY",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/HXV3zeQKqGY",
+            "title": "SQL Tutorial - Full Database Course for Beginners",
+            "channel": "freeCodeCamp.org",
+            "lang": "en"
+          }
+        ]
+      },
+      "joins-ctes-and-window-functions": {
+        "titleHi": "CTEs & Window Functions for Analytics — हिंदी गाइड",
+        "introEn": "Data infrastructure turns raw records into millisecond queries and reliable event streams: PostgreSQL gives ACID transactions, MVCC snapshot isolation, CTEs, window functions, and B-Tree/GIN/HNSW indexes; Redis powers sub-millisecond in-memory caching & rate limits; MongoDB excels at flexible JSON documents; and Apache Kafka decouples high-throughput event pipelines with durable partitioned logs.",
+        "introHi": "डेटाबेस और स्ट्रीमिंग सिस्टम हर स्केलेबल ऐप का आधार हैं: PostgreSQL मजबूत ACID ट्रांजैक्शन, MVCC, Window Functions और B-Tree/GIN इंडेक्स देता है; Redis मिलीसेकंड से भी कम समय में कैशिंग और रेट-लिमिटिंग संभालता है; MongoDB लचीले JSON डॉक्यूमेंट्स रखता है; और Apache Kafka इवेंट डेटा को तेज़ी से माइक्रोसर्विसेज में प्रवाहित करता है।",
+        "howItWorksEn": "Relational engines like Postgres write every mutation to a Write-Ahead Log (WAL) before updating heap pages, keeping old row versions (tuples) alive via MVCC so readers never block writers (cleaned later by Autovacuum). Indexes build sorted B-Tree or inverted lookup structures that eliminate O(N) Sequential Scans when verified via `EXPLAIN ANALYZE`.",
+        "howItWorksHi": "PostgreSQL जैसा रिलेशनल इंजन हर बदलाव को पहले Write-Ahead Log (WAL) में लिखता है और MVCC तकनीक से पुराने रो वर्ज़न सुरक्षित रखकर बिना लॉक किए रीडिंग होने देता है (जिसे बाद में Autovacuum साफ करता है)। सही इंडेक्स O(N) पूरे टेबल स्कैन को बदलकर O(log N) इंडेक्स स्कैन बना देते हैं।",
+        "stepsEn": [
+          "Inspect slow SQL queries with `EXPLAIN (ANALYZE, BUFFERS)` first—never guess why a query lags.",
+          "Create composite B-Tree indexes matching equality columns first (`tenant_id`) and range/sort columns second (`created_at DESC`).",
+          "Avoid N+1 query explosions in ORMs and GraphQL resolvers by eager-loading joins or batching with DataLoader.",
+          "For Redis caching (`cache-aside`), always pair TTLs with small random jitter (`300s + random`) to prevent stampedes.",
+          "Always handle database pool limits (PgBouncer/max pool size) and wrap multi-step balance mutations inside ACID `BEGIN ... COMMIT` transactions."
+        ],
+        "stepsHi": [
+          "किसी भी धीमी SQL क्वेरी पर अंदाज़ा लगाने की बजाय सबसे पहले `EXPLAIN (ANALYZE, BUFFERS)` चलाकर प्लान देखें।",
+          "Composite Index में पहले बराबर तुलना (`tenant_id = ?`) और बाद में रेंज/सॉर्ट (`created_at DESC`) कॉलम रखें।",
+          "ORM लूप्स या GraphQL रिज़ॉल्वर में N+1 क्वेरी समस्या से बचने के लिए `JOIN`, `IN (...)` या DataLoader इस्तेमाल करें।",
+          "Redis कैश में हर बार TTL के साथ थोड़ा रैंडम जिटर (jitter) जोड़ें ताकि एक साथ हज़ारों कीज़ एक्सपायर न हों।",
+          "पैसे या स्टॉक जैसे संवेदनशील बदलाव हमेशा `BEGIN ... COMMIT` ट्रांजैक्शन के अंदर करें।"
+        ],
+        "pitfallsEn": [
+          "Adding an index to every column indiscriminately, slowing down `INSERT`/`UPDATE` writes and bloating RAM.",
+          "Using `CREATE INDEX` without `CONCURRENTLY` on huge live tables, locking production writes.",
+          "Ignoring GraphQL query depth limits & DataLoader batching, allowing nested DoS queries.",
+          "Treating Redis as primary durable storage without persistence (RDB/AOF) or fallback logic."
+        ],
+        "pitfallsHi": [
+          "हर कॉलम पर अंधाधुंध इंडेक्स बनाना, जिससे `INSERT`/`UPDATE` धीमे हो जाते हैं।",
+          "लाइव भारी टेबल पर `CONCURRENTLY` के बिना इंडेक्स बनाकर पूरा डेटाबेस लॉक कर देना।",
+          "GraphQL में क्वेरी डेप्थ लिमिट न रखने से नेस्टेड DoS अटैक का खतरा होना।",
+          "Redis को बिना बैकअप या फॉलबैक के मुख्य स्थायी डेटाबेस मान लेना।"
+        ],
+        "youtubeVideos": [
+          {
+            "videoId": "qw--VYLpxG4",
+            "url": "https://www.youtube.com/watch?v=qw--VYLpxG4",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/qw--VYLpxG4",
+            "title": "Learn PostgreSQL Tutorial - Full Course for Beginners",
+            "channel": "freeCodeCamp.org",
+            "lang": "en"
+          },
+          {
+            "videoId": "yE6tIle64tU",
+            "url": "https://www.youtube.com/watch?v=yE6tIle64tU",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/yE6tIle64tU",
+            "title": "SQL Full Course in Hindi (2027) | Complete MySQL Tutorial for Beginners in 1 Video + Free Notes",
+            "channel": "CodeWithHarry",
+            "lang": "hi"
+          },
+          {
+            "videoId": "HXV3zeQKqGY",
+            "url": "https://www.youtube.com/watch?v=HXV3zeQKqGY",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/HXV3zeQKqGY",
+            "title": "SQL Tutorial - Full Database Course for Beginners",
+            "channel": "freeCodeCamp.org",
+            "lang": "en"
+          }
+        ]
+      },
+      "composite-indexes-and-explain": {
+        "titleHi": "B-Tree Indexes & EXPLAIN ANALYZE Tuning — हिंदी गाइड",
+        "introEn": "Data infrastructure turns raw records into millisecond queries and reliable event streams: PostgreSQL gives ACID transactions, MVCC snapshot isolation, CTEs, window functions, and B-Tree/GIN/HNSW indexes; Redis powers sub-millisecond in-memory caching & rate limits; MongoDB excels at flexible JSON documents; and Apache Kafka decouples high-throughput event pipelines with durable partitioned logs.",
+        "introHi": "डेटाबेस और स्ट्रीमिंग सिस्टम हर स्केलेबल ऐप का आधार हैं: PostgreSQL मजबूत ACID ट्रांजैक्शन, MVCC, Window Functions और B-Tree/GIN इंडेक्स देता है; Redis मिलीसेकंड से भी कम समय में कैशिंग और रेट-लिमिटिंग संभालता है; MongoDB लचीले JSON डॉक्यूमेंट्स रखता है; और Apache Kafka इवेंट डेटा को तेज़ी से माइक्रोसर्विसेज में प्रवाहित करता है।",
+        "howItWorksEn": "Relational engines like Postgres write every mutation to a Write-Ahead Log (WAL) before updating heap pages, keeping old row versions (tuples) alive via MVCC so readers never block writers (cleaned later by Autovacuum). Indexes build sorted B-Tree or inverted lookup structures that eliminate O(N) Sequential Scans when verified via `EXPLAIN ANALYZE`.",
+        "howItWorksHi": "PostgreSQL जैसा रिलेशनल इंजन हर बदलाव को पहले Write-Ahead Log (WAL) में लिखता है और MVCC तकनीक से पुराने रो वर्ज़न सुरक्षित रखकर बिना लॉक किए रीडिंग होने देता है (जिसे बाद में Autovacuum साफ करता है)। सही इंडेक्स O(N) पूरे टेबल स्कैन को बदलकर O(log N) इंडेक्स स्कैन बना देते हैं।",
+        "stepsEn": [
+          "Inspect slow SQL queries with `EXPLAIN (ANALYZE, BUFFERS)` first—never guess why a query lags.",
+          "Create composite B-Tree indexes matching equality columns first (`tenant_id`) and range/sort columns second (`created_at DESC`).",
+          "Avoid N+1 query explosions in ORMs and GraphQL resolvers by eager-loading joins or batching with DataLoader.",
+          "For Redis caching (`cache-aside`), always pair TTLs with small random jitter (`300s + random`) to prevent stampedes.",
+          "Always handle database pool limits (PgBouncer/max pool size) and wrap multi-step balance mutations inside ACID `BEGIN ... COMMIT` transactions."
+        ],
+        "stepsHi": [
+          "किसी भी धीमी SQL क्वेरी पर अंदाज़ा लगाने की बजाय सबसे पहले `EXPLAIN (ANALYZE, BUFFERS)` चलाकर प्लान देखें।",
+          "Composite Index में पहले बराबर तुलना (`tenant_id = ?`) और बाद में रेंज/सॉर्ट (`created_at DESC`) कॉलम रखें।",
+          "ORM लूप्स या GraphQL रिज़ॉल्वर में N+1 क्वेरी समस्या से बचने के लिए `JOIN`, `IN (...)` या DataLoader इस्तेमाल करें।",
+          "Redis कैश में हर बार TTL के साथ थोड़ा रैंडम जिटर (jitter) जोड़ें ताकि एक साथ हज़ारों कीज़ एक्सपायर न हों।",
+          "पैसे या स्टॉक जैसे संवेदनशील बदलाव हमेशा `BEGIN ... COMMIT` ट्रांजैक्शन के अंदर करें।"
+        ],
+        "pitfallsEn": [
+          "Adding an index to every column indiscriminately, slowing down `INSERT`/`UPDATE` writes and bloating RAM.",
+          "Using `CREATE INDEX` without `CONCURRENTLY` on huge live tables, locking production writes.",
+          "Ignoring GraphQL query depth limits & DataLoader batching, allowing nested DoS queries.",
+          "Treating Redis as primary durable storage without persistence (RDB/AOF) or fallback logic."
+        ],
+        "pitfallsHi": [
+          "हर कॉलम पर अंधाधुंध इंडेक्स बनाना, जिससे `INSERT`/`UPDATE` धीमे हो जाते हैं।",
+          "लाइव भारी टेबल पर `CONCURRENTLY` के बिना इंडेक्स बनाकर पूरा डेटाबेस लॉक कर देना।",
+          "GraphQL में क्वेरी डेप्थ लिमिट न रखने से नेस्टेड DoS अटैक का खतरा होना।",
+          "Redis को बिना बैकअप या फॉलबैक के मुख्य स्थायी डेटाबेस मान लेना।"
+        ],
+        "youtubeVideos": [
+          {
+            "videoId": "qw--VYLpxG4",
+            "url": "https://www.youtube.com/watch?v=qw--VYLpxG4",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/qw--VYLpxG4",
+            "title": "Learn PostgreSQL Tutorial - Full Course for Beginners",
+            "channel": "freeCodeCamp.org",
+            "lang": "en"
+          },
+          {
+            "videoId": "VbGl3msgce8",
+            "url": "https://www.youtube.com/watch?v=VbGl3msgce8",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/VbGl3msgce8",
+            "title": "Data modelling for backend with mongoose",
+            "channel": "Chai aur Code",
+            "lang": "hi"
+          },
+          {
+            "videoId": "HXV3zeQKqGY",
+            "url": "https://www.youtube.com/watch?v=HXV3zeQKqGY",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/HXV3zeQKqGY",
+            "title": "SQL Tutorial - Full Database Course for Beginners",
+            "channel": "freeCodeCamp.org",
+            "lang": "en"
+          }
+        ]
+      }
+    }
+  },
+  "ai-agents-and-codex-engineering": {
+    "titleHi": "AI एजेंट्स, Codex & MCP Engineering",
+    "descriptionHi": "OpenAI Codex, Claude Code और कस्टम AI Agents ने सॉफ्टवेयर बनाने का तरीका बदल दिया है—अब AI सिर्फ चैट करने की बजाय पूरा रिपॉज़िटरी पढ़ सकता है, सैंडबॉक्स में कोड बदलकर टेस्ट चला सकता है और MCP (Model Context Protocol) के ज़रिए डेटाबेस व टूल्स से जुड़ सकता है। असली फर्क Harness इंजीनियरिंग (`AGENTS.md`, वर्क-ट्री आइसोलेशन और ऑटो-वेरिफिकेशन) से आता है।",
+    "lessons": {
+      "ai-engineer-architecture": {
+        "titleHi": "Modern AI Engineering Stack, RAG & Evals — हिंदी गाइड",
+        "introEn": "Production RAG (Retrieval-Augmented Generation), LLM Inference Engineering, and Evaluations separate toy demos from enterprise AI systems: Hybrid Search (dense embeddings + BM25 keyword search) paired with Cross-Encoder Reranking eliminates missed acronyms; KV-Cache optimization & quantization (`FP8`/`INT4` via vLLM) slash TTFT latency and GPU VRAM; and RAGAS/LLM-as-a-Judge + Fine-Tuning (LoRA) keep answers grounded with verifiable citations.",
+        "introHi": "प्रोडक्शन RAG, Inference Engineering और Evals ही एक खिलौने वाले चैटबॉट को भरोसेमंद एंटरप्राइज AI सिस्टम बनाते हैं: Hybrid Search (वेक्टर + BM25 कीवर्ड) और Cross-Encoder Reranking से सटीकता बढ़ती है; KV-Cache व Quantization (`FP8`/`INT4`) से स्पीड बढ़ती है और खर्च घटता है; और Faithfulness Evals सुनिश्चित करते हैं कि उत्तर बिना मनगढ़ंत बात (hallucination) के स्रोत से जुड़ा हो।",
+        "howItWorksEn": "Documents pass semantic/token-bounded chunking with small overlap (`512` tokens, `10–15%` overlap), get embedded into dense vectors alongside sparse BM25 keyword indexes, and undergo Reciprocal Rank Fusion (RRF) + Cross-Encoder Reranking before top-k chunks enter the prompt. At inference time, Pre-fill computes attention across prompt tokens (compute-bound, determines TTFT) while Decode generates token-by-token reading cached Key/Value matrices from GPU HBM (memory-bandwidth bound, determines ITL).",
+        "howItWorksHi": "पहले दस्तावेज़ों को सही बाउंड्री (512 टोकन + हल्के ओवरलैप) में Chunk किया जाता है, फिर वेक्टर एम्बेडिंग्स व BM25 इंडेक्स दोनों में सेव कर Reciprocal Rank Fusion (RRF) व Reranker से टॉप-5 हिस्से चुने जाते हैं। सर्विंग में Prefill (TTFT तय करता है) और Decode (KV Cache मेमोरी बैंडविड्थ पर निर्भर ITL) अलग-अलग ऑप्टिमाइज़ किए जाते हैं।",
+        "stepsEn": [
+          "Combine Vector Similarity with BM25 Sparse Keyword Search (Hybrid Search) via RRF so exact IDs, SKUs, and error codes still match 100%.",
+          "Add a fast Cross-Encoder reranker (top-30 retrieved -> top-5 kept) to dramatically boost context precision without flooding the LLM prompt.",
+          "Measure RAG across 3 distinct metrics: Retrieval Recall@k, Faithfulness (did answer hallucinate outside chunks?), and Answer Relevance.",
+          "Monitor Inference Latency separately for Time-to-First-Token (TTFT) vs Inter-Token Latency (ITL) using PagedAttention / Continuous Batching (vLLM).",
+          "Use LoRA/QLoRA fine-tuning only once clean curated eval pairs exist—never fine-tune to memorize facts that belong in RAG."
+        ],
+        "stepsHi": [
+          "सिर्फ वेक्टर सर्च पर निर्भर न रहें—हमेशा Vector + BM25 (Hybrid Search) जोड़ें ताकि एरर कोड और नाम 100% मिलें।",
+          "शुरुआती 25–30 रिजल्ट्स को Cross-Encoder Reranker से छांटकर सिर्फ बेस्ट 5 चंक्स प्रॉम्प्ट में भेजें।",
+          "हर वेक्टर सर्च क्वेरी में `tenant_id` / Permission फिल्टर अनिवार्य रखें ताकि एक कंपनी का डेटा दूसरे को न दिखे।",
+          "लेटेंसी के लिए TTFT (पहला शब्द आने का समय) और ITL (हर अगले शब्द की रफ्तार) अलग मापें।",
+          "फैक्ट्स याद कराने के लिए Fine-tuning न करें—फैक्ट्स हमेशा RAG से दें और Fine-tuning (LoRA) स्टाइल/फॉर्मेट के लिए बचाएँ।"
+        ],
+        "pitfallsEn": [
+          "Relying purely on cosine vector search, failing miserably on exact error codes like `ERR_CONNECTION_REFUSED` or part IDs.",
+          "Fixed naive character splitting that cuts code blocks, markdown tables, or Q&A pairs right in half.",
+          "Forgetting Tenant/ACL metadata filtering (`WHERE org_id = $1`) inside the vector DB, leaking cross-company docs!",
+          "Trying to inject changing daily database facts via fine-tuning instead of dynamic RAG."
+        ],
+        "pitfallsHi": [
+          "दस्तावेज़ों को बीच से काटने से कोड ब्लॉक या टेबल की जानकारी अधूरी रह जाना।",
+          "वेक्टर डेटाबेस में यूज़र/ऑर्गनाइजेशन ACL फिल्टर न लगाने से प्राइवेसी लीक।",
+          "ताज़ा बदलते डेटा के लिए RAG की बजाय Fine-tuning चुनना।",
+          "Retrieval और Generation के स्कोर अलग मापे बिना सिर्फ \"आंसर खराब है\" मान लेना।"
+        ],
+        "youtubeVideos": [
+          {
+            "videoId": "mHxLXzYjQRE",
+            "url": "https://www.youtube.com/watch?v=mHxLXzYjQRE",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/mHxLXzYjQRE",
+            "title": "Production RAG with LangChain & Vector Databases – Full Course",
+            "channel": "freeCodeCamp.org",
+            "lang": "en"
+          },
+          {
+            "videoId": "rV3HJ4LEZ7k",
+            "url": "https://www.youtube.com/watch?v=rV3HJ4LEZ7k",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/rV3HJ4LEZ7k",
+            "title": "Complete Agentic AI Course In 10 Hours- Langchain, Langgraph, RAG,Vectorless RAG, Guardrails,Evals",
+            "channel": "Krish Naik",
+            "lang": "hi"
+          },
+          {
+            "videoId": "9yP8ti_fthg",
+            "url": "https://www.youtube.com/watch?v=9yP8ti_fthg",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/9yP8ti_fthg",
+            "title": "AI System Design Full Course | Build a RAG Chatbot from Scratch to Production",
+            "channel": "Krish Naik",
+            "lang": "hi"
+          }
+        ]
+      },
+      "codex-and-claude-code-workflows": {
+        "titleHi": "Agentic Coding with Codex, Claude Code & MCP — हिंदी गाइड",
+        "introEn": "Autonomous Coding Agents (OpenAI Codex, Claude Code, custom ReAct loops) and standardized Tool Infrastructure (MCP — Model Context Protocol) shift AI from passive chat to closed-loop verify-and-act engineering: reading repositories, editing multi-file changes in isolated git worktrees/sandboxes, executing compilers & tests, and checking AGENTS.md / CLAUDE.md contracts before returning verified diffs.",
+        "introHi": "OpenAI Codex, Claude Code और कस्टम AI Agents ने सॉफ्टवेयर बनाने का तरीका बदल दिया है—अब AI सिर्फ चैट करने की बजाय पूरा रिपॉज़िटरी पढ़ सकता है, सैंडबॉक्स में कोड बदलकर टेस्ट चला सकता है और MCP (Model Context Protocol) के ज़रिए डेटाबेस व टूल्स से जुड़ सकता है। असली फर्क Harness इंजीनियरिंग (`AGENTS.md`, वर्क-ट्री आइसोलेशन और ऑटो-वेरिफिकेशन) से आता है।",
+        "howItWorksEn": "An agent runs an iterative Harness Loop: Observe context -> Reason & plan -> Call an MCP Tool (`tools/list`, `tools/call`) or bounded shell command inside a sandbox -> Inspect exit codes/test output -> Self-correct until done or max-steps reached. Persistent repository guardrails (`AGENTS.md` or `CLAUDE.md`) keep agent edits aligned with project conventions, lint rules, and security boundaries (like never leaking credentials or running prompt-injected tool calls from untrusted data).",
+        "howItWorksHi": "हर एजेंट एक लूप में चलता है: कॉन्टेक्स्ट देखना -> प्लान बनाना -> सैंडबॉक्स में सुरक्षित कमांड या MCP टूल (`tools/call`) चलाना -> कंपाइलर/टेस्ट का आउटपुट पढ़ना -> खुद को सुधारना। रिपॉज़िटरी के रूट में रखी `AGENTS.md` या `CLAUDE.md` फाइल एजेंट को सही टेस्ट कमांड और सुरक्षा सीमाएँ बताती है।",
+        "stepsEn": [
+          "Write a crisp root `AGENTS.md` or `CLAUDE.md` file documenting build/test commands, folder boundaries, forbidden actions, and verification expectations.",
+          "Keep tasks tightly scoped with clear verification gates (`npx tsc -b`, unit tests, or Playwright checks) after every edit—never blind-accept 1,000-line unverified diffs.",
+          "Connect external tools cleanly via Model Context Protocol (MCP) Servers exposing typed JSON schemas (`Tools`, `Resources`, `Prompts`) instead of brittle custom glue.",
+          "Isolate parallel multi-agent edits using Git worktrees (`git worktree add`) and least-privilege sandbox policies requiring explicit approval for destructive or network actions.",
+          "Red-team agent workflows against indirect Prompt Injection hidden inside untrusted scraped docs, emails, or PR comments."
+        ],
+        "stepsHi": [
+          "हर प्रोजेक्ट के रूट में `AGENTS.md` या `CLAUDE.md` रखें जिसमें बिल्ड/टेस्ट कमांड, कोड स्टाइल और मना की गई चीज़ें साफ लिखी हों।",
+          "बड़े बदलाव एक बार में \"vibe-code\" करने की बजाय छोटे हिस्से में बदलाव करके तुरंत `tsc` / टेस्ट चलाएँ।",
+          "AI को डेटाबेस या गिटहब से जोड़ने के लिए कस्टम कोड की जगह स्टैंडर्ड Model Context Protocol (MCP) सर्वर अपनाएँ।",
+          "जब कई एजेंट एक साथ काम करें, तो फाइल टकराव रोकने के लिए `git worktree` से अलग-अलग वर्किंग कॉपी दें।",
+          "बाहरी वेबपेज, ईमेल या कमैंट्स पढ़ने वाले एजेंट्स को Indirect Prompt Injection से बचाने के लिए संवेदनशील ऐक्शन्स पर यूज़र अप्रूवल लॉक रखें।"
+        ],
+        "pitfallsEn": [
+          "\"Vibe coding\" huge changes straight into `main` without reading diffs, typechecks, or auth rules.",
+          "Granting coding agents unrestricted root shell + auto-approve on untrusted repos/inputs (indirect prompt injection RCE!).",
+          "Installing bloated 50-tool MCP setups that consume 15k+ tokens of tool definitions on every turn.",
+          "Running multiple agents on the exact same checked-out working tree simultaneously (git lock/overwrite collisions)."
+        ],
+        "pitfallsHi": [
+          "कोड या Auth नियम पढ़े बिना AI के बनाए हज़ारों लाइन कोड को सीधे प्रोडक्शन में पुश कर देना (\"Vibe coding\" जोखिम)।",
+          "एजेंट को अनट्रस्टेड वेब कंटेंट पढ़ते समय बिना रोक-टोक के पूरा रूट शेल एक्सेस दे देना।",
+          "बहुत सारे फालतू MCP टूल्स जोड़ने से हर टर्न पर कॉन्टेक्स्ट विंडो भर जाना।",
+          "एक ही फोल्डर में दो एजेंट्स को समानांतर चलाकर Git फाइलें करप्ट करा लेना।"
+        ],
+        "youtubeVideos": [
+          {
+            "videoId": "VMF4InsZm9I",
+            "url": "https://www.youtube.com/watch?v=VMF4InsZm9I",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/VMF4InsZm9I",
+            "title": "MCP in Claude Code",
+            "channel": "ByteByteGo",
+            "lang": "en"
+          },
+          {
+            "videoId": "j8nAHeVKL08",
+            "url": "https://www.youtube.com/watch?v=j8nAHeVKL08",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/j8nAHeVKL08",
+            "title": "C++ Tutorial for Beginners in Hindi #1 | Introduction to C++, Installing VS Code & g++",
+            "channel": "CodeWithHarry",
+            "lang": "hi"
+          },
+          {
+            "videoId": "ajfQWhGQGLE",
+            "url": "https://www.youtube.com/watch?v=ajfQWhGQGLE",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/ajfQWhGQGLE",
+            "title": "Codex & AI Coding Agents - Learn Agentic Coding",
+            "channel": "freeCodeCamp.org",
+            "lang": "en"
+          }
+        ]
+      }
+    }
+  },
+  "javascript-foundations": {
+    "titleHi": "JavaScript (इंटरैक्टिविटी) Event Loop, Async & Closures",
+    "descriptionHi": "JavaScript ब्राउज़र की इंटरैक्टिविटी और Node.js सर्वर दोनों की रीढ़ है जो Single-threaded Event Loop, Closures और Promises पर चलती है—वहीं TypeScript इसके ऊपर स्टैटिक टाइप सेफ्टी जोड़कर रनटाइम पर आने वाले `undefined` क्रैश को बिल्ड टाइम पर ही पकड़ लेता है।",
+    "lessons": {
+      "event-loop-and-microtasks": {
+        "titleHi": "Call Stack, Microtasks & Event Loop — हिंदी गाइड",
+        "introEn": "JavaScript powers interactive client logic and server runtimes via single-threaded event-driven execution, closures, and async Promises—while TypeScript layers static structural type safety on top. Mastering closures, the Event Loop (Call Stack + Microtask Queue + Macrotask Queue), `async/await` error handling, and TypeScript discriminated unions eliminates entire classes of runtime `undefined` crashes before code ever ships.",
+        "introHi": "JavaScript ब्राउज़र की इंटरैक्टिविटी और Node.js सर्वर दोनों की रीढ़ है जो Single-threaded Event Loop, Closures और Promises पर चलती है—वहीं TypeScript इसके ऊपर स्टैटिक टाइप सेफ्टी जोड़कर रनटाइम पर आने वाले `undefined` क्रैश को बिल्ड टाइम पर ही पकड़ लेता है।",
+        "howItWorksEn": "JS engines (V8/SpiderMonkey) execute synchronous frames on the Call Stack; async I/O (`fetch`, timers) delegates to host APIs, queuing resolved Promise callbacks into the high-priority Microtask Queue (drained completely before the next `setTimeout` or paint frame). TypeScript compiles down to clean JavaScript at build time after checking types structurally via inference, `strictNullChecks`, and narrowing.",
+        "howItWorksHi": "JS इंजन (जैसे V8) सिंक्रोनस कोड को Call Stack पर चलाता है। नेटवर्क (`fetch`) या टाइमर जैसे काम होस्ट API के पास जाते हैं, और पूरा होने पर Promise कॉलबैक हाई-प्रायोरिटी Microtask Queue में लगते हैं—जो अगले `setTimeout` से पहले पूरी तरह खाली होते हैं। TypeScript टाइप चेक करने के बाद साफ JS में कम्पाइल हो जाता है।",
+        "stepsEn": [
+          "Enable `\"strict\": true` (plus `noUncheckedIndexedAccess`) in `tsconfig.json` from day one so `null`/`undefined` bugs are caught at compile time.",
+          "Model async UI/API states cleanly using TypeScript discriminated unions (`{ status: \"loading\" } | { status: \"success\"; data: T } | { status: \"error\"; error: string }`) instead of messy boolean flags.",
+          "Use `Promise.all` for parallel independent fetches and `Promise.allSettled` when one failure must not discard sibling results.",
+          "Pass an `AbortController` signal into `fetch` calls when users change routes or type rapidly in search inputs to avoid stale race-condition overwrites.",
+          "Understand lexical closures carefully so hooks, debouncers, and middleware never accidentally capture stale state."
+        ],
+        "stepsHi": [
+          "हर नए प्रोजेक्ट में `tsconfig.json` के अंदर `\"strict\": true` ज़रूर ऑन रखें ताकि `null`/`undefined` की गलतियाँ तुरंत पकड़ में आएँ।",
+          "UI लोडिंग और एरर स्टेट को तीन अलग बूलियन फ्लैग्स की जगह TypeScript Discriminated Union से मॉडल करें।",
+          "अलग-अलग API कॉल्स को एक के बाद एक `await` करने की बजाय `Promise.all()` से समानांतर (parallel) चलाएँ।",
+          "सर्च बॉक्स या पेज बदलने पर पुरानी API रिक्वेस्ट रद्द करने के लिए `AbortController` पास करें।",
+          "Closures और Lexical Scope की समझ से `debounce`, `memoize` और हुक्स बग-मुक्त बनाएँ।"
+        ],
+        "pitfallsEn": [
+          "Sprinkling `any` to silence TypeScript errors, losing type safety across consumers.",
+          "Awaiting sequential loops (`for ... of` awaiting each API call one by one) instead of `Promise.all`.",
+          "Forgetting that `fetch()` only rejects on network drop—not on HTTP 404 or 500 (`if (!res.ok)` is mandatory).",
+          "Mutating shared arrays/objects inside state updates instead of creating shallow copies or immutable transforms."
+        ],
+        "pitfallsHi": [
+          "जल्दबाज़ी में `any` टाइप लगाकर TypeScript की सुरक्षा खत्म कर देना।",
+          "यह भूल जाना कि `fetch()` 404 या 500 एरर पर खुद reject नहीं होता—`if (!res.ok)` चेक करना अनिवार्य है।",
+          "लूप में हर बार `await` करके ऐप को अनावश्यक धीमा कर देना।",
+          "सीधे ऑब्जेक्ट या एरे को म्यूटेट करना जिससे React स्टेट अपडेट न हो।"
+        ],
+        "youtubeVideos": [
+          {
+            "videoId": "hdI2bqOjy3c",
+            "url": "https://www.youtube.com/watch?v=hdI2bqOjy3c",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/hdI2bqOjy3c",
+            "title": "JavaScript Crash Course For Beginners",
+            "channel": "Traversy Media",
+            "lang": "en"
+          },
+          {
+            "videoId": "7gwc-1czolw",
+            "url": "https://www.youtube.com/watch?v=7gwc-1czolw",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/7gwc-1czolw",
+            "title": "Stack and Heap memory in javascript",
+            "channel": "Chai aur Code",
+            "lang": "hi"
+          },
+          {
+            "videoId": "zJSY8tbf_ys",
+            "url": "https://www.youtube.com/watch?v=zJSY8tbf_ys",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/zJSY8tbf_ys",
+            "title": "Frontend Web Development Bootcamp Course (JavaScript, HTML, CSS)",
+            "channel": "freeCodeCamp.org",
+            "lang": "en"
+          }
+        ]
+      },
+      "closures-and-scope": {
+        "titleHi": "Lexical Scope & Closures in Practice — हिंदी गाइड",
+        "introEn": "JavaScript powers interactive client logic and server runtimes via single-threaded event-driven execution, closures, and async Promises—while TypeScript layers static structural type safety on top. Mastering closures, the Event Loop (Call Stack + Microtask Queue + Macrotask Queue), `async/await` error handling, and TypeScript discriminated unions eliminates entire classes of runtime `undefined` crashes before code ever ships.",
+        "introHi": "JavaScript ब्राउज़र की इंटरैक्टिविटी और Node.js सर्वर दोनों की रीढ़ है जो Single-threaded Event Loop, Closures और Promises पर चलती है—वहीं TypeScript इसके ऊपर स्टैटिक टाइप सेफ्टी जोड़कर रनटाइम पर आने वाले `undefined` क्रैश को बिल्ड टाइम पर ही पकड़ लेता है।",
+        "howItWorksEn": "JS engines (V8/SpiderMonkey) execute synchronous frames on the Call Stack; async I/O (`fetch`, timers) delegates to host APIs, queuing resolved Promise callbacks into the high-priority Microtask Queue (drained completely before the next `setTimeout` or paint frame). TypeScript compiles down to clean JavaScript at build time after checking types structurally via inference, `strictNullChecks`, and narrowing.",
+        "howItWorksHi": "JS इंजन (जैसे V8) सिंक्रोनस कोड को Call Stack पर चलाता है। नेटवर्क (`fetch`) या टाइमर जैसे काम होस्ट API के पास जाते हैं, और पूरा होने पर Promise कॉलबैक हाई-प्रायोरिटी Microtask Queue में लगते हैं—जो अगले `setTimeout` से पहले पूरी तरह खाली होते हैं। TypeScript टाइप चेक करने के बाद साफ JS में कम्पाइल हो जाता है।",
+        "stepsEn": [
+          "Enable `\"strict\": true` (plus `noUncheckedIndexedAccess`) in `tsconfig.json` from day one so `null`/`undefined` bugs are caught at compile time.",
+          "Model async UI/API states cleanly using TypeScript discriminated unions (`{ status: \"loading\" } | { status: \"success\"; data: T } | { status: \"error\"; error: string }`) instead of messy boolean flags.",
+          "Use `Promise.all` for parallel independent fetches and `Promise.allSettled` when one failure must not discard sibling results.",
+          "Pass an `AbortController` signal into `fetch` calls when users change routes or type rapidly in search inputs to avoid stale race-condition overwrites.",
+          "Understand lexical closures carefully so hooks, debouncers, and middleware never accidentally capture stale state."
+        ],
+        "stepsHi": [
+          "हर नए प्रोजेक्ट में `tsconfig.json` के अंदर `\"strict\": true` ज़रूर ऑन रखें ताकि `null`/`undefined` की गलतियाँ तुरंत पकड़ में आएँ।",
+          "UI लोडिंग और एरर स्टेट को तीन अलग बूलियन फ्लैग्स की जगह TypeScript Discriminated Union से मॉडल करें।",
+          "अलग-अलग API कॉल्स को एक के बाद एक `await` करने की बजाय `Promise.all()` से समानांतर (parallel) चलाएँ।",
+          "सर्च बॉक्स या पेज बदलने पर पुरानी API रिक्वेस्ट रद्द करने के लिए `AbortController` पास करें।",
+          "Closures और Lexical Scope की समझ से `debounce`, `memoize` और हुक्स बग-मुक्त बनाएँ।"
+        ],
+        "pitfallsEn": [
+          "Sprinkling `any` to silence TypeScript errors, losing type safety across consumers.",
+          "Awaiting sequential loops (`for ... of` awaiting each API call one by one) instead of `Promise.all`.",
+          "Forgetting that `fetch()` only rejects on network drop—not on HTTP 404 or 500 (`if (!res.ok)` is mandatory).",
+          "Mutating shared arrays/objects inside state updates instead of creating shallow copies or immutable transforms."
+        ],
+        "pitfallsHi": [
+          "जल्दबाज़ी में `any` टाइप लगाकर TypeScript की सुरक्षा खत्म कर देना।",
+          "यह भूल जाना कि `fetch()` 404 या 500 एरर पर खुद reject नहीं होता—`if (!res.ok)` चेक करना अनिवार्य है।",
+          "लूप में हर बार `await` करके ऐप को अनावश्यक धीमा कर देना।",
+          "सीधे ऑब्जेक्ट या एरे को म्यूटेट करना जिससे React स्टेट अपडेट न हो।"
+        ],
+        "youtubeVideos": [
+          {
+            "videoId": "vLnPwxZdW4Y",
+            "url": "https://www.youtube.com/watch?v=vLnPwxZdW4Y",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/vLnPwxZdW4Y",
+            "title": "C++ Tutorial for Beginners - Full Course",
+            "channel": "freeCodeCamp.org",
+            "lang": "en"
+          },
+          {
+            "videoId": "j8nAHeVKL08",
+            "url": "https://www.youtube.com/watch?v=j8nAHeVKL08",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/j8nAHeVKL08",
+            "title": "C++ Tutorial for Beginners in Hindi #1 | Introduction to C++, Installing VS Code & g++",
+            "channel": "CodeWithHarry",
+            "lang": "hi"
+          },
+          {
+            "videoId": "iWOYAxlnaww",
+            "url": "https://www.youtube.com/watch?v=iWOYAxlnaww",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/iWOYAxlnaww",
+            "title": "Modern JavaScript Tutorial #1 - Intro & Setup",
+            "channel": "Net Ninja",
+            "lang": "en"
+          }
+        ]
+      }
+    }
+  },
+  "git-mastery-pack": {
+    "titleHi": "Git & GitHub Mastery Pack — हिंदी गाइड",
+    "descriptionHi": "Git सिर्फ फाइल बैकअप टूल नहीं बल्कि एक कंटेंट-एड्रेसेबल स्नैपशॉट इंजन है—हर कमिट पूरे प्रोजेक्ट की तस्वीर SHA हैश से सहेजता है, इसलिए ब्रांच बनाना पलक झपकते हो जाता है और `git reflog` की मदद से गलती से हटा कोड भी वापस मिल जाता है। GitHub Pull Requests और Conventional Commits के साथ यह टीम को सुरक्षित रूप से साथ काम करने की ताकत देता है।",
+    "lessons": {
+      "branches-rebase-reflog": {
+        "titleHi": "Branches, Rebase & Rescue with Reflog — हिंदी गाइड",
+        "introEn": "Git is a distributed content-addressable snapshot system—every commit hashes the entire working tree state (via blobs, trees, and commit objects) so branching is instant and history recovery stays safe via the Reflog. Combined with GitHub Pull Requests, Conventional Commits, and branch protection, Git enables teams to collaborate safely without overwriting each other’s changes.",
+        "introHi": "Git सिर्फ फाइल बैकअप टूल नहीं बल्कि एक कंटेंट-एड्रेसेबल स्नैपशॉट इंजन है—हर कमिट पूरे प्रोजेक्ट की तस्वीर SHA हैश से सहेजता है, इसलिए ब्रांच बनाना पलक झपकते हो जाता है और `git reflog` की मदद से गलती से हटा कोड भी वापस मिल जाता है। GitHub Pull Requests और Conventional Commits के साथ यह टीम को सुरक्षित रूप से साथ काम करने की ताकत देता है।",
+        "howItWorksEn": "Your files move across three local areas: Working Directory -> Staging Index (`git add`) -> Local Repository (`git commit`), stored under `.git/objects` by SHA-1/SHA-256 hash. Every `checkout`, `reset`, or `rebase` updates `HEAD` and records previous commit pointers inside `git reflog` for 30+ days so almost nothing committed can ever truly vanish.",
+        "howItWorksHi": "आपका कोड तीन लोकल स्टेज से गुजरता है: Working Directory -> Staging Area (`git add`) -> Local Repo (`git commit`), जो `.git/objects` में सुरक्षित रहते हैं। हर `checkout`, `rebase` या `reset` पर `HEAD` का पुराना रिकॉर्ड `git reflog` में दर्ज रहता है, जिससे लगभग कोई भी कमिटेड कोड खोता नहीं है।",
+        "stepsEn": [
+          "Keep commits small, logical, and self-contained using Conventional Commits (`feat:`, `fix:`, `docs:`) and stage selectively with `git add -p`.",
+          "Branch off an up-to-date `main` before new work (`git switch -c feat/topic-search`), and commit often locally.",
+          "Use `git switch` / `git restore` cleanly; undo shared public commits with `git revert <hash>` instead of rewriting history with `push --force`.",
+          "Only use `git rebase` on local unpushed feature branches (or `--force-with-lease` on solo PRs) to keep linear history.",
+          "Enable pre-commit hooks or `.gitignore` templates so `.env`, API keys, and `node_modules` are never committed."
+        ],
+        "stepsHi": [
+          "कमिट हमेशा छोटे और साफ रखें (`feat:`, `fix:`, `docs:`) और `git add -p` से सिर्फ ज़रूरी बदलाव स्टेज करें।",
+          "नया फीचर हमेशा अपडेटेड `main` ब्रांच से अलग ब्रांच (`git switch -c feat/...`) बनाकर शुरू करें।",
+          "पब्लिक ब्रांच पर गया गलत कमिट हटाने के लिए `push --force` की जगह हमेशा सुरक्षित `git revert <hash>` चलाएँ।",
+          "`git rebase` का उपयोग केवल अपनी अनपुश्ड लोकल ब्रांच को साफ रखने के लिए करें।",
+          "`.gitignore` और pre-commit चेक से सुनिश्चित करें कि `.env`, पासवर्ड या भारी वीडियो कभी पुश न हों।"
+        ],
+        "pitfallsEn": [
+          "Running `git push --force` blindly on `main` or shared branches—wipes teammates’ commits.",
+          "Committing `.env`, private keys, or huge binary `.mp4`/build folders into Git history.",
+          "Letting feature branches drift for 3 weeks until resolving merge conflicts takes hours.",
+          "Mixing unrelated formatting rewrites with functional bugfixes in the same PR."
+        ],
+        "pitfallsHi": [
+          "`main` या टीम ब्रांच पर `git push --force` चलाकर साथियों का कोड मिटा देना।",
+          "`.env` या प्राइवेट API कीज़ को रिपॉज़िटरी में कमिट कर देना।",
+          "हफ्तों तक ब्रांच मर्ज न करने से बड़े Merge Conflicts फँसना।",
+          "एक ही PR में कोड फॉर्मेटिंग और असली लॉजिक बदलाव मिला देना जिससे रिव्यू मुश्किल हो।"
+        ],
+        "youtubeVideos": [
+          {
+            "videoId": "8944biinHgE",
+            "url": "https://www.youtube.com/watch?v=8944biinHgE",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/8944biinHgE",
+            "title": "Git Explained in 25 Mins | Git and GitHub Tutorial",
+            "channel": "TechWorld with Nana",
+            "lang": "en"
+          },
+          {
+            "videoId": "AB3J8ufDYHQ",
+            "url": "https://www.youtube.com/watch?v=AB3J8ufDYHQ",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/AB3J8ufDYHQ",
+            "title": "Complete Git and GitHub Tutorial for Beginners in Hindi (2027) | Full Course",
+            "channel": "CodeWithHarry",
+            "lang": "hi"
+          },
+          {
+            "videoId": "SWYqp7iY_Tc",
+            "url": "https://www.youtube.com/watch?v=SWYqp7iY_Tc",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/SWYqp7iY_Tc",
+            "title": "Git & GitHub Crash Course For Beginners",
+            "channel": "Traversy Media",
+            "lang": "en"
+          }
+        ]
+      }
+    }
+  },
+  "fullstack-typescript-pack": {
+    "titleHi": "Full Stack TypeScript (टाइप सुरक्षा) & Zod Pack",
+    "descriptionHi": "JavaScript ब्राउज़र की इंटरैक्टिविटी और Node.js सर्वर दोनों की रीढ़ है जो Single-threaded Event Loop, Closures और Promises पर चलती है—वहीं TypeScript इसके ऊपर स्टैटिक टाइप सेफ्टी जोड़कर रनटाइम पर आने वाले `undefined` क्रैश को बिल्ड टाइम पर ही पकड़ लेता है।",
+    "lessons": {
+      "shared-zod-contracts": {
+        "titleHi": "Sharing Zod Schemas Across Frontend & Backend — हिंदी गाइड",
+        "introEn": "Backend services expose secure business logic, validate untrusted client input, talk to databases, and return predictable contracts (REST + OpenAPI or GraphQL). Whether running in Node.js (non-blocking Event Loop + libuv), Python (FastAPI/Django), Go, or Java Spring Boot, well-engineered APIs prioritize schema validation at the boundary, stateless auth, structured error envelopes, and graceful connection draining.",
+        "introHi": "बैकएंड सर्विसेज आपके पूरे एप्लिकेशन का दिमाग होती हैं—ये क्लाइंट से आने वाले अनट्रस्टेड इनपुट को वैलिडेट करती हैं, बिज़नेस नियम चलाती हैं, डेटाबेस से बात करती हैं और तय REST या GraphQL फॉर्मेट में उत्तर देती हैं। चाहे Node.js हो, FastAPI/Django, Go या Spring Boot—एक मजबूत API हमेशा इनपुट सुरक्षा, कनेक्शन पूलिंग और साफ एरर हैंडलिंग पर टिकती है।",
+        "howItWorksEn": "An incoming HTTP request hits your reverse proxy (Nginx/Cloudflare), passes middleware layers (request ID logging, CORS, rate limiting, JWT/session auth, schema validation via Zod/Pydantic), runs controller/service logic against a pooled DB connection, and emits a standardized JSON status response (`200/201/400/401/403/404/429/500`).",
+        "howItWorksHi": "क्लाइंट की HTTP रिक्वेस्ट पहले रिवर्स प्रॉक्सी (Nginx/Cloudflare) से होकर मिडलवेयर लेयर्स (लॉगिंग, CORS, रेट-लिमिट, JWT ऑथ और स्कीमा वैलिडेशन) में जाती है। इसके बाद कंट्रोलर डेटाबेस पूल से डेटा पढ़कर/लिखकर स्टैंडर्ड स्टेटस कोड (`200/201/400/401/404/500`) के साथ JSON रिस्पॉन्स भेजता है।",
+        "stepsEn": [
+          "Validate every request `body`, `params`, and `query` at the API boundary with Zod/Pydantic—never pass raw `req.body` straight into DB queries.",
+          "Return consistent HTTP status codes and clean error envelopes (`{ error: { code, message, requestId } }`) without leaking stack traces in production.",
+          "Use proper pagination (`cursor`/`keyset` on large tables rather than slow deep `OFFSET`) and enforce max `limit` bounds.",
+          "Add `Idempotency-Key` headers on payment/create POST mutations and structured JSON logs with correlation IDs.",
+          "Document endpoints with an OpenAPI 3.1 spec so frontend SDKs, QA suites, and Postman collections stay in sync automatically."
+        ],
+        "stepsHi": [
+          "हर आने वाले `req.body`, `params` और `query` को एंट्री पर ही Zod या Pydantic से जांचें—कभी भी कच्चा डेटा सीधे डेटाबेस में न डालें।",
+          "हमेशा सही HTTP स्टेटस कोड और साफ JSON एरर स्ट्रक्चर (`{ error: { code, message } }`) भेजें और प्रोडक्शन में stack trace छुपाएँ।",
+          "बड़ी टेबल्स में `OFFSET` की बजाय Cursor/Keyset पेजिनेशन और अधिकतम `limit` (जैसे 100) लागू करें।",
+          "पेमेंट या ऑर्डर बनाने वाली `POST` APIs में `Idempotency-Key` हेडर सपोर्ट जोड़ें।",
+          "OpenAPI / Swagger से API डॉक्यूमेंटेशन और ऑटोमैटिक टेस्टिंग एक साथ अपडेट रखें।"
+        ],
+        "pitfallsEn": [
+          "Blindly doing `Model.create(req.body)` (Mass Assignment vulnerability letting attackers set `role: \"admin\"`).",
+          "Blocking Node.js single event loop thread with giant synchronous JSON parsing or heavy CPU crypto loops.",
+          "Returning `200 OK` on failures (`{ success: false }`), breaking standard HTTP clients and monitors.",
+          "Missing request payload size limits or database query timeouts under traffic spikes."
+        ],
+        "pitfallsHi": [
+          "सीधे `User.create(req.body)` चलाने से Mass Assignment बग—अटैकर `role: \"admin\"` भेज सकता है।",
+          "Node.js के सिंगल थ्रेड को बड़े सिंक्रोनस लूप या भारी कैलकुलेशन से जाम कर देना।",
+          "गलती होने पर भी `200 OK` के साथ `{ error: true }` भेजना।",
+          "डेटाबेस क्वेरी पर टाइमआउट न लगाना जिससे धीमी क्वेरी पूरा सर्वर रोक दे।"
+        ],
+        "youtubeVideos": [
+          {
+            "videoId": "NNS4a9_nY44",
+            "url": "https://www.youtube.com/watch?v=NNS4a9_nY44",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/NNS4a9_nY44",
+            "title": "TypeScript Crash Course 2027: Everything You Need To Know",
+            "channel": "Traversy Media",
+            "lang": "en"
+          },
+          {
+            "videoId": "j8nAHeVKL08",
+            "url": "https://www.youtube.com/watch?v=j8nAHeVKL08",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/j8nAHeVKL08",
+            "title": "C++ Tutorial for Beginners in Hindi #1 | Introduction to C++, Installing VS Code & g++",
+            "channel": "CodeWithHarry",
+            "lang": "hi"
+          },
+          {
+            "videoId": "30LWjhZzg50",
+            "url": "https://www.youtube.com/watch?v=30LWjhZzg50",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/30LWjhZzg50",
+            "title": "Learn TypeScript – Full Tutorial",
+            "channel": "freeCodeCamp.org",
+            "lang": "en"
+          }
+        ]
+      }
+    }
+  }
+}

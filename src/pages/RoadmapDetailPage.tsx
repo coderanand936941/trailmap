@@ -22,7 +22,9 @@ import { RoadmapCanvas } from '../components/roadmap/RoadmapCanvas';
 import { TopicDrawer } from '../components/roadmap/TopicDrawer';
 import { ShareModal } from '../components/roadmap/ShareModal';
 import { RoadmapCheatSheetTab, RoadmapFlashcardsTab, RoadmapProjectsTab } from '../components/roadmap/RoadmapSubViews';
+import { LangSwitcher } from '../components/common/LangSwitcher';
 import { downloadRoadmapSvg } from '../utils/exportHelpers';
+import { fetchTopicPack } from '../utils/useKnowledgePack';
 import type { RoadmapNode } from '../types/trailmap';
 
 export function RoadmapDetailPage() {
@@ -46,6 +48,7 @@ export function RoadmapDetailPage() {
   useEffect(() => {
     setSelectedNode(null);
     setActiveTab('roadmap');
+    if (slug) void fetchTopicPack(slug);
     window.scrollTo({ top: 0 });
   }, [slug]);
 
@@ -179,6 +182,8 @@ export function RoadmapDetailPage() {
               >
                 <Share2 className="h-3.5 w-3.5" /> Share
               </button>
+
+              <LangSwitcher />
             </div>
           </div>
 

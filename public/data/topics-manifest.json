@@ -1,0 +1,454 @@
+{
+  "frontend": {
+    "count": 56,
+    "updatedAt": "2026-12-30T01:18:23.712Z"
+  },
+  "backend": {
+    "count": 49,
+    "updatedAt": "2026-12-30T01:18:23.741Z"
+  },
+  "fullstack": {
+    "count": 15,
+    "updatedAt": "2026-12-30T01:18:23.750Z"
+  },
+  "devops": {
+    "count": 15,
+    "updatedAt": "2026-12-30T01:18:23.758Z"
+  },
+  "react": {
+    "count": 12,
+    "updatedAt": "2026-12-30T01:18:23.764Z"
+  },
+  "javascript": {
+    "count": 9,
+    "updatedAt": "2026-12-30T01:18:23.770Z"
+  },
+  "typescript": {
+    "count": 9,
+    "updatedAt": "2026-12-30T01:18:23.774Z"
+  },
+  "nodejs": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.778Z"
+  },
+  "python": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.782Z"
+  },
+  "sql": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.786Z"
+  },
+  "system-design": {
+    "count": 9,
+    "updatedAt": "2026-12-30T01:18:23.791Z"
+  },
+  "docker": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.795Z"
+  },
+  "git-github": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.798Z"
+  },
+  "dsa": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.801Z"
+  },
+  "api-security": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.805Z"
+  },
+  "frontend-performance": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.808Z"
+  },
+  "backend-performance": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.811Z"
+  },
+  "code-review": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.814Z"
+  },
+  "aws-best-practices": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.816Z"
+  },
+  "git-workflow": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.819Z"
+  },
+  "devsecops": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.822Z"
+  },
+  "data-analyst": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.824Z"
+  },
+  "ai-data-scientist": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.827Z"
+  },
+  "data-engineer": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.829Z"
+  },
+  "android": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.833Z"
+  },
+  "ios": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.837Z"
+  },
+  "postgresql-dba": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.839Z"
+  },
+  "blockchain": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.841Z"
+  },
+  "qa": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.844Z"
+  },
+  "software-architect": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.846Z"
+  },
+  "cyber-security": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.849Z"
+  },
+  "ux-design": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.853Z"
+  },
+  "technical-writer": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.854Z"
+  },
+  "game-developer": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.856Z"
+  },
+  "server-side-game-developer": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.858Z"
+  },
+  "mlops": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.859Z"
+  },
+  "product-manager": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.860Z"
+  },
+  "engineering-manager": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.862Z"
+  },
+  "devrel": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.863Z"
+  },
+  "cloud-architect": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.864Z"
+  },
+  "sre": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.866Z"
+  },
+  "flutter": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.868Z"
+  },
+  "html": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.870Z"
+  },
+  "css": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.871Z"
+  },
+  "nextjs": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.872Z"
+  },
+  "vue": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.874Z"
+  },
+  "angular": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.875Z"
+  },
+  "tailwind": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.876Z"
+  },
+  "golang": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.877Z"
+  },
+  "rust": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.879Z"
+  },
+  "java": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.880Z"
+  },
+  "cpp": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.881Z"
+  },
+  "postgresql": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.883Z"
+  },
+  "mongodb": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.885Z"
+  },
+  "redis": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.887Z"
+  },
+  "graphql": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.888Z"
+  },
+  "rest-api": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.890Z"
+  },
+  "kubernetes": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.891Z"
+  },
+  "terraform": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.892Z"
+  },
+  "linux": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.893Z"
+  },
+  "aws": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.895Z"
+  },
+  "computer-science": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.896Z"
+  },
+  "software-design-architecture": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.897Z"
+  },
+  "playwright-testing": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:23.899Z"
+  },
+  "ci-cd": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:23.900Z"
+  },
+  "web-security": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:23.901Z"
+  },
+  "nginx": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:23.902Z"
+  },
+  "kafka": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:23.903Z"
+  },
+  "ai-engineer": {
+    "count": 109,
+    "updatedAt": "2026-12-30T01:18:23.954Z"
+  },
+  "forward-deployed-engineer": {
+    "count": 9,
+    "updatedAt": "2026-12-30T01:18:23.960Z"
+  },
+  "inference-engineering": {
+    "count": 9,
+    "updatedAt": "2026-12-30T01:18:23.963Z"
+  },
+  "machine-learning": {
+    "count": 9,
+    "updatedAt": "2026-12-30T01:18:23.968Z"
+  },
+  "network-engineer": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.971Z"
+  },
+  "seo": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.973Z"
+  },
+  "product-design": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.976Z"
+  },
+  "bi-analyst": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:23.979Z"
+  },
+  "codex": {
+    "count": 50,
+    "updatedAt": "2026-12-30T01:18:23.997Z"
+  },
+  "claude-code": {
+    "count": 34,
+    "updatedAt": "2026-12-30T01:18:24.012Z"
+  },
+  "grok-build": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:24.013Z"
+  },
+  "prompt-engineering": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:24.016Z"
+  },
+  "vibe-coding": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:24.018Z"
+  },
+  "ai-agents": {
+    "count": 52,
+    "updatedAt": "2026-12-30T01:18:24.040Z"
+  },
+  "ai-red-teaming": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:24.043Z"
+  },
+  "ai-product-builder": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:24.045Z"
+  },
+  "openclaw": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:24.047Z"
+  },
+  "cloud-computing": {
+    "count": 3,
+    "updatedAt": "2026-12-30T01:18:24.048Z"
+  },
+  "python-data-analysis": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.049Z"
+  },
+  "c": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.051Z"
+  },
+  "leetcode": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.053Z"
+  },
+  "aspnet-core": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.054Z"
+  },
+  "spring-boot": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.055Z"
+  },
+  "php": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.056Z"
+  },
+  "shell-bash": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.058Z"
+  },
+  "design-system": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.059Z"
+  },
+  "r-programming": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.060Z"
+  },
+  "api-design": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.061Z"
+  },
+  "django": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.062Z"
+  },
+  "laravel": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.063Z"
+  },
+  "react-native": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.065Z"
+  },
+  "kotlin": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.066Z"
+  },
+  "wordpress": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.068Z"
+  },
+  "cloudflare": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.069Z"
+  },
+  "swift-ui": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.070Z"
+  },
+  "elasticsearch": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.072Z"
+  },
+  "code-review-skill": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.073Z"
+  },
+  "ruby": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.074Z"
+  },
+  "ruby-on-rails": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.075Z"
+  },
+  "scala": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.077Z"
+  },
+  "power-bi": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.078Z"
+  },
+  "frontend-beginner": {
+    "count": 6,
+    "updatedAt": "2026-12-30T01:18:24.081Z"
+  },
+  "backend-beginner": {
+    "count": 4,
+    "updatedAt": "2026-12-30T01:18:24.084Z"
+  },
+  "devops-beginner": {
+    "count": 4,
+    "updatedAt": "2026-12-30T01:18:24.086Z"
+  },
+  "git-github-beginner": {
+    "count": 2,
+    "updatedAt": "2026-12-30T01:18:24.088Z"
+  }
+}

@@ -17,6 +17,10 @@ import { COURSES_AND_PACKS } from '../data/coursesData';
 import { useCatalog } from '../store/useCatalogStore';
 import { useLearner } from '../store/useLearnerStore';
 import { useToast } from '../components/layout/ToastProvider';
+import { useBilingualCourses } from '../utils/useKnowledgePack';
+import { LangSwitcher } from '../components/common/LangSwitcher';
+import { YouTubeEmbedCard } from '../components/common/YouTubeEmbedCard';
+import { renderFormattedText, showEn, showHi } from '../utils/topicMarkdown';
 
 export function CoursesPage() {
   const { slug, chapterSlug, lessonSlug } = useParams<{
@@ -27,11 +31,13 @@ export function CoursesPage() {
   const { catalog } = useCatalog();
   const { learner, toggleCourseLesson } = useLearner();
   const { pushToast } = useToast();
+  const bilingualCourses = useBilingualCourses();
 
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | 'video-course' | 'lesson-pack'>('all');
   const [sortBy, setSortBy] = useState<'featured' | 'most-lessons' | 'shortest'>('featured');
   const [openChapterSlug, setOpenChapterSlug] = useState<string | null>(null);
+  const lang = learner.preferredLang || 'both';
 
   // DIRECTORY FILTER (declared above early returns to satisfy Rules of Hooks)
   const filtered = useMemo(() => {
@@ -104,29 +110,35 @@ export function CoursesPage() {
       ? videoUrl
       : `${import.meta.env.BASE_URL}${videoUrl.replace(/^\/+/, '')}`;
 
+    const cBi = bilingualCourses?.[course.slug];
+    const lBi = activeEntry ? cBi?.lessons?.[activeEntry.lesson.slug] : undefined;
+
     return (
       <div className="min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-8 px-4">
         <div className="max-w-7xl mx-auto space-y-6">
-          {/* Breadcrumb */}
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
-            <Link to="/packs" className="hover:text-slate-900 dark:hover:text-yellow-300">
-              Courses
-            </Link>
-            <span>›</span>
-            <Link
-              to={course.type === 'video-course' ? `/courses/${course.slug}` : `/packs/${course.slug}`}
-              className="hover:text-slate-900 dark:hover:text-yellow-300"
-            >
-              {course.title}
-            </Link>
-            {activeEntry && (
-              <>
-                <span>›</span>
-                <span className="text-slate-900 dark:text-white font-bold">
-                  {activeEntry.chapter.title}
-                </span>
-              </>
-            )}
+          {/* Breadcrumb + Language Switcher */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
+              <Link to="/packs" className="hover:text-slate-900 dark:hover:text-yellow-300">
+                Courses
+              </Link>
+              <span>›</span>
+              <Link
+                to={course.type === 'video-course' ? `/courses/${course.slug}` : `/packs/${course.slug}`}
+                className="hover:text-slate-900 dark:hover:text-yellow-300"
+              >
+                {course.title}
+              </Link>
+              {activeEntry && (
+                <>
+                  <span>›</span>
+                  <span className="text-slate-900 dark:text-white font-bold">
+                    {activeEntry.chapter.title}
+                  </span>
+                </>
+              )}
+            </div>
+            <LangSwitcher />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -306,6 +318,42 @@ export function CoursesPage() {
                     <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                       {activeEntry.lesson.summary}
                     </p>
+
+                    {lBi && (
+                      <div className="space-y-5">
+                        {lBi.youtubeVideos.length > 0 && (
+                          <YouTubeEmbedCard
+                            videos={lBi.youtubeVideos}
+                            preferredLang={lang}
+                            heading="Related YouTube Video Lessons (English & Hindi)"
+                          />
+                        )}
+                        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+                          <h3 className="font-extrabold text-sm">
+                            Detailed Lesson Notes (EN / हिंदी)
+                          </h3>
+                          {showEn(lang) && (
+                            <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-2">
+                              <div className="font-bold text-blue-700 dark:text-blue-300">🇬🇧 Overview & Mechanics</div>
+                              {renderFormattedText(lBi.introEn)}
+                              {renderFormattedText(lBi.howItWorksEn)}
+                            </div>
+                          )}
+                          {showHi(lang) && (
+                            <div className="rounded-xl bg-amber-50/50 dark:bg-amber-950/10 border border-amber-200/70 dark:border-amber-900/40 p-4 text-xs sm:text-sm space-y-2">
+                              <div className="font-bold text-amber-800 dark:text-amber-300">🇮🇳 हिंदी सारांश व मुख्य चरण ({lBi.titleHi})</div>
+                              {renderFormattedText(lBi.introHi)}
+                              {renderFormattedText(lBi.howItWorksHi)}
+                              <ol className="list-decimal list-inside space-y-1 pt-1">
+                                {lBi.stepsHi.map((st, idx) => (
+                                  <li key={idx}>{renderFormattedText(st)}</li>
+                                ))}
+                              </ol>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
 
                     <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-2.5">
                       <h3 className="font-extrabold text-sm">Key Takeaways</h3>

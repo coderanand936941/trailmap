@@ -255,11 +255,92 @@ export interface CustomPersonalRoadmap {
   updatedAt: string;
 }
 
+export type PreferredLanguage = 'en' | 'hi' | 'both';
+
+export interface VerifiedVideoRef {
+  videoId: string;
+  url: string;
+  embedUrl: string;
+  title: string;
+  channel: string;
+  lang: 'en' | 'hi';
+}
+
+export interface BilingualText {
+  en: string;
+  hi: string;
+}
+
+export interface BilingualCodeExample {
+  title: BilingualText;
+  lang: string;
+  code: string;
+  explanation: BilingualText;
+}
+
+export interface TopicDeepDive {
+  roadmapSlug: string;
+  nodeId: string;
+  title: BilingualText;
+  readTimeMinutes: number;
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
+  introduction: BilingualText;
+  howItWorks: BilingualText;
+  howToUseSteps: { en: string[]; hi: string[] };
+  codeExample: BilingualCodeExample;
+  useCases: { en: string[]; hi: string[] };
+  pitfalls: { en: string[]; hi: string[] };
+  cheatsheet: { commandOrConcept: string; meaning: BilingualText }[];
+  miniChallenge: BilingualText;
+  interviewQa: { q: BilingualText; a: BilingualText }[];
+  youtubeVideos: VerifiedVideoRef[];
+}
+
+export interface GuideBilingualExtra {
+  titleHi: string;
+  summaryHi: string;
+  deepDiveIntroHi: string;
+  howItWorksHi: string;
+  stepsHi: string[];
+  pitfallsHi: string[];
+  interviewQa: { q: BilingualText; a: BilingualText }[];
+  youtubeVideos: VerifiedVideoRef[];
+}
+
+export interface ProjectBilingualExtra {
+  titleHi: string;
+  summaryHi: string;
+  architectureHintHi: string;
+  howToBuildStepsHi: string[];
+  pitfallsHi: string[];
+  youtubeVideos: VerifiedVideoRef[];
+}
+
+export interface CourseLessonBilingualExtra {
+  titleHi: string;
+  introEn: string;
+  introHi: string;
+  howItWorksEn: string;
+  howItWorksHi: string;
+  stepsEn: string[];
+  stepsHi: string[];
+  pitfallsEn: string[];
+  pitfallsHi: string[];
+  youtubeVideos: VerifiedVideoRef[];
+}
+
+export interface CourseBilingualExtra {
+  titleHi: string;
+  descriptionHi: string;
+  lessons: Record<string, CourseLessonBilingualExtra>;
+}
+
 export interface LearnerState {
   profileName: string;
   profileHandle: string;
   targetRoleSlug: string;
   theme: 'light' | 'dark';
+  preferredLang: PreferredLanguage;
   xp: number;
   streakDays: number;
   longestStreak: number;

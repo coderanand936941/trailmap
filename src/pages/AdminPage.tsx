@@ -9,17 +9,19 @@ import {
   ExternalLink,
   Lock,
   LayoutDashboard,
+  Languages,
 } from 'lucide-react';
 import { useCatalog } from '../store/useCatalogStore';
 import { VideoStudioTab } from '../components/admin/VideoStudioTab';
 import { RoadmapsCmsTab } from '../components/admin/RoadmapsCmsTab';
+import { TopicArticlesCmsTab } from '../components/admin/TopicArticlesCmsTab';
 import { ContentCmsTab } from '../components/admin/ContentCmsTab';
 import { PagesCmsTab } from '../components/admin/PagesCmsTab';
 import { SyncDeployTab } from '../components/admin/SyncDeployTab';
 
 export function AdminPage() {
   const { catalog } = useCatalog();
-  const [tab, setTab] = useState<'videos' | 'roadmaps' | 'content' | 'pages' | 'sync'>('videos');
+  const [tab, setTab] = useState<'videos' | 'topics' | 'roadmaps' | 'content' | 'pages' | 'sync'>('videos');
   const [unlocked, setUnlocked] = useState(() => !catalog.settings.requireAdminPasscode);
   const [pinInput, setPinInput] = useState('');
   const [pinErr, setPinErr] = useState('');
@@ -95,6 +97,7 @@ export function AdminPage() {
         <div className="max-w-7xl mx-auto px-4 flex flex-wrap gap-1.5 pb-3">
           {[
             { id: 'videos' as const, label: `Video Studio & Scripts (${catalog.videoSlots.length})`, icon: Video },
+            { id: 'topics' as const, label: 'Topic Guides & YouTube (EN/HI)', icon: Languages },
             { id: 'roadmaps' as const, label: `Roadmaps & Nodes (${catalog.roadmaps.length})`, icon: Map },
             { id: 'pages' as const, label: `Extra Pages (${catalog.customPages.length})`, icon: FilePlus2 },
             { id: 'content' as const, label: 'Guides, Projects & Quizzes', icon: BookOpen },
@@ -121,6 +124,7 @@ export function AdminPage() {
 
       <div className="max-w-7xl mx-auto px-4 pt-6">
         {tab === 'videos' && <VideoStudioTab />}
+        {tab === 'topics' && <TopicArticlesCmsTab />}
         {tab === 'roadmaps' && <RoadmapsCmsTab />}
         {tab === 'pages' && <PagesCmsTab />}
         {tab === 'content' && <ContentCmsTab />}

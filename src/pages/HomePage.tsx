@@ -72,9 +72,9 @@ export function HomePage() {
             </h1>
 
             <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
-              {catalog.settings.brandName} gives you clear step-by-step interactive diagrams, hands-on
-              projects, study timers, flashcards, and timed quizzes—built to take you from "where do I start?"
-              to shipping confidently.
+              {catalog.settings.brandName} gives you clear step-by-step interactive diagrams, 1–2 page{' '}
+              <span className="text-yellow-300 font-bold">English + हिंदी (Bilingual)</span>{' '}
+              topic guides, curated YouTube video lessons, hands-on projects, study timers, and timed quizzes.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">

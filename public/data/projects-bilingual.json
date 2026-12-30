@@ -1,0 +1,354 @@
+{
+  "personal-portfolio-grid": {
+    "titleHi": "Accessible Bento Portfolio & Case Studies — हिंदी गाइड",
+    "summaryHi": "Build a responsive semantic HTML & CSS Grid bento portfolio with keyboard-accessible modal previews and dark mode. — यह हैंड्स-ऑन प्रोजेक्ट (Beginner, ~6 घंटे) आपको असली काम का अनुभव और पोर्टफोलियो बिल्ड देने के लिए तैयार किया गया है।",
+    "architectureHintHi": "आर्किटेक्चर सलाह: Keep CSS tokens in `:root` custom properties so switching themes updates every surface cleanly. | मुख्य कौशल: Semantic HTML, CSS Grid, Responsive Design, Accessibility।",
+    "howToBuildStepsHi": [
+      "सबसे पहले ग्लोबल रीसेट में `box-sizing: border-box` ज़रूर लगाएँ ताकि पैडिंग देने पर बॉक्स की चौड़ाई अनचाही न बढ़े।",
+      "नेविगेशन बार और बटन ग्रुप के लिए Flexbox (`display: flex; gap: 1rem`) और कार्ड ग्रिड के लिए CSS Grid (`repeat(auto-fit, minmax(260px, 1fr))`) का इस्तेमाल करें।",
+      "कलर्स, स्पेसिंग और बॉर्डर-रेडियस को CSS Variables (`:root`) या Tailwind `@theme` टोकन में स्टोर करें ताकि थीम बदलना आसान हो।",
+      "एनिमेशन के लिए केवल `transform` और `opacity` का प्रयोग करें—`width` या `top/left` एनिमेट करने से पेज धीमा (Reflow) होता है।",
+      "हमेशा Mobile-first डिज़ाइन सोच के साथ `clamp()` फ्लुइड टाइपोग्राफी इस्तेमाल करें।"
+    ],
+    "pitfallsHi": [
+      "हर जगह `!important` लगाने से बाद में कोड को सुधारना लगभग नामुमकिन हो जाता है।",
+      "`width`, `height` या `margin` एनिमेट करने से सस्ते फोन पर लैग (jank) दिखना।",
+      "Flex कंटेनर में लंबे टेक्स्ट या URL पर `min-width: 0` भूल जाने से लेआउट टूट जाना।",
+      "हर एलिमेंट को फिक्स `px` चौड़ाई दे देना जिससे मोबाइल पर कंटेनर कट जाते हैं।"
+    ],
+    "youtubeVideos": [
+      {
+        "videoId": "hu-q2zYwEYs",
+        "url": "https://www.youtube.com/watch?v=hu-q2zYwEYs",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/hu-q2zYwEYs",
+        "title": "HTML & CSS Crash Course Tutorial #1 - Introduction",
+        "channel": "Net Ninja",
+        "lang": "en"
+      },
+      {
+        "videoId": "Edsxf_NBFrw",
+        "url": "https://www.youtube.com/watch?v=Edsxf_NBFrw",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/Edsxf_NBFrw",
+        "title": "CSS Full Course in Hindi (2027) | Complete CSS Tutorial for Beginners in One Video + Notes",
+        "channel": "CodeWithHarry",
+        "lang": "hi"
+      },
+      {
+        "videoId": "zJSY8tbf_ys",
+        "url": "https://www.youtube.com/watch?v=zJSY8tbf_ys",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/zJSY8tbf_ys",
+        "title": "Frontend Web Development Bootcamp Course (JavaScript, HTML, CSS)",
+        "channel": "freeCodeCamp.org",
+        "lang": "en"
+      }
+    ]
+  },
+  "github-profile-radar": {
+    "titleHi": "GitHub Dev Inspector & Language Stats — हिंदी गाइड",
+    "summaryHi": "Fetch real public GitHub profile and repo stats via REST API with loading skeletons, error recovery, and rate-limit handling. — यह हैंड्स-ऑन प्रोजेक्ट (Intermediate, ~10 घंटे) आपको असली काम का अनुभव और पोर्टफोलियो बिल्ड देने के लिए तैयार किया गया है।",
+    "architectureHintHi": "आर्किटेक्चर सलाह: Pass an `AbortController.signal` into `fetch()` inside your search effect so stale responses never overwrite newer queries. | मुख्य कौशल: Fetch API, Async/Await, TypeScript, Debounced Search।",
+    "howToBuildStepsHi": [
+      "कमिट हमेशा छोटे और साफ रखें (`feat:`, `fix:`, `docs:`) और `git add -p` से सिर्फ ज़रूरी बदलाव स्टेज करें।",
+      "नया फीचर हमेशा अपडेटेड `main` ब्रांच से अलग ब्रांच (`git switch -c feat/...`) बनाकर शुरू करें।",
+      "पब्लिक ब्रांच पर गया गलत कमिट हटाने के लिए `push --force` की जगह हमेशा सुरक्षित `git revert <hash>` चलाएँ।",
+      "`git rebase` का उपयोग केवल अपनी अनपुश्ड लोकल ब्रांच को साफ रखने के लिए करें।",
+      "`.gitignore` और pre-commit चेक से सुनिश्चित करें कि `.env`, पासवर्ड या भारी वीडियो कभी पुश न हों।"
+    ],
+    "pitfallsHi": [
+      "`main` या टीम ब्रांच पर `git push --force` चलाकर साथियों का कोड मिटा देना।",
+      "`.env` या प्राइवेट API कीज़ को रिपॉज़िटरी में कमिट कर देना।",
+      "हफ्तों तक ब्रांच मर्ज न करने से बड़े Merge Conflicts फँसना।",
+      "एक ही PR में कोड फॉर्मेटिंग और असली लॉजिक बदलाव मिला देना जिससे रिव्यू मुश्किल हो।"
+    ],
+    "youtubeVideos": [
+      {
+        "videoId": "vLnPwxZdW4Y",
+        "url": "https://www.youtube.com/watch?v=vLnPwxZdW4Y",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/vLnPwxZdW4Y",
+        "title": "C++ Tutorial for Beginners - Full Course",
+        "channel": "freeCodeCamp.org",
+        "lang": "en"
+      },
+      {
+        "videoId": "j8nAHeVKL08",
+        "url": "https://www.youtube.com/watch?v=j8nAHeVKL08",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/j8nAHeVKL08",
+        "title": "C++ Tutorial for Beginners in Hindi #1 | Introduction to C++, Installing VS Code & g++",
+        "channel": "CodeWithHarry",
+        "lang": "hi"
+      },
+      {
+        "videoId": "-_-X8wI1ywo",
+        "url": "https://www.youtube.com/watch?v=-_-X8wI1ywo",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/-_-X8wI1ywo",
+        "title": "HTTP in 2 Minutes #coding #http #webdevelopment #backend #frontend #softwaredevelopment",
+        "channel": "Traversy Media",
+        "lang": "en"
+      }
+    ]
+  },
+  "kanban-offline-board": {
+    "titleHi": "Offline-First Drag & Drop Kanban Board — हिंदी गाइड",
+    "summaryHi": "Create a Trello-like task board with custom columns, priority labels, keyboard movement, and instant local persistence. — यह हैंड्स-ऑन प्रोजेक्ट (Intermediate, ~14 घंटे) आपको असली काम का अनुभव और पोर्टफोलियो बिल्ड देने के लिए तैयार किया गया है।",
+    "architectureHintHi": "आर्किटेक्चर सलाह: Store tasks in a normalized map keyed by ID plus ordered ID arrays per column for clean immutable moves. | मुख्य कौशल: React Hooks, TypeScript, State Architecture, Keyboard A11y।",
+    "howToBuildStepsHi": [
+      "सिर्फ वेक्टर सर्च पर निर्भर न रहें—हमेशा Vector + BM25 (Hybrid Search) जोड़ें ताकि एरर कोड और नाम 100% मिलें।",
+      "शुरुआती 25–30 रिजल्ट्स को Cross-Encoder Reranker से छांटकर सिर्फ बेस्ट 5 चंक्स प्रॉम्प्ट में भेजें।",
+      "हर वेक्टर सर्च क्वेरी में `tenant_id` / Permission फिल्टर अनिवार्य रखें ताकि एक कंपनी का डेटा दूसरे को न दिखे।",
+      "लेटेंसी के लिए TTFT (पहला शब्द आने का समय) और ITL (हर अगले शब्द की रफ्तार) अलग मापें।",
+      "फैक्ट्स याद कराने के लिए Fine-tuning न करें—फैक्ट्स हमेशा RAG से दें और Fine-tuning (LoRA) स्टाइल/फॉर्मेट के लिए बचाएँ।"
+    ],
+    "pitfallsHi": [
+      "दस्तावेज़ों को बीच से काटने से कोड ब्लॉक या टेबल की जानकारी अधूरी रह जाना।",
+      "वेक्टर डेटाबेस में यूज़र/ऑर्गनाइजेशन ACL फिल्टर न लगाने से प्राइवेसी लीक।",
+      "ताज़ा बदलते डेटा के लिए RAG की बजाय Fine-tuning चुनना।",
+      "Retrieval और Generation के स्कोर अलग मापे बिना सिर्फ \"आंसर खराब है\" मान लेना।"
+    ],
+    "youtubeVideos": [
+      {
+        "videoId": "j942wKiXFu8",
+        "url": "https://www.youtube.com/watch?v=j942wKiXFu8",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/j942wKiXFu8",
+        "title": "Full React Tutorial #1 - Introduction",
+        "channel": "Net Ninja",
+        "lang": "en"
+      },
+      {
+        "videoId": "1i04-A7kfFI",
+        "url": "https://www.youtube.com/watch?v=1i04-A7kfFI",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/1i04-A7kfFI",
+        "title": "Redux toolkit crash course | Chai aur React Series",
+        "channel": "Chai aur Code",
+        "lang": "hi"
+      },
+      {
+        "videoId": "lI7IIOWM0Mo",
+        "url": "https://www.youtube.com/watch?v=lI7IIOWM0Mo",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/lI7IIOWM0Mo",
+        "title": "Why you need hooks and project",
+        "channel": "Chai aur Code",
+        "lang": "hi"
+      }
+    ]
+  },
+  "task-tracker-cli-api": {
+    "titleHi": "Task Tracker CLI & JSON Store — हिंदी गाइड",
+    "summaryHi": "Build a zero-dependency command-line task manager that persists structured tasks safely to disk. — यह हैंड्स-ऑन प्रोजेक्ट (Beginner, ~5 घंटे) आपको असली काम का अनुभव और पोर्टफोलियो बिल्ड देने के लिए तैयार किया गया है।",
+    "architectureHintHi": "आर्किटेक्चर सलाह: Write to a temporary file and atomically rename (`fs.renameSync`) so crashes never corrupt your JSON file. | मुख्य कौशल: Node.js / Python, Filesystem I/O, CLI Parsing, Error Handling।",
+    "howToBuildStepsHi": [
+      "हर आने वाले `req.body`, `params` और `query` को एंट्री पर ही Zod या Pydantic से जांचें—कभी भी कच्चा डेटा सीधे डेटाबेस में न डालें।",
+      "हमेशा सही HTTP स्टेटस कोड और साफ JSON एरर स्ट्रक्चर (`{ error: { code, message } }`) भेजें और प्रोडक्शन में stack trace छुपाएँ।",
+      "बड़ी टेबल्स में `OFFSET` की बजाय Cursor/Keyset पेजिनेशन और अधिकतम `limit` (जैसे 100) लागू करें।",
+      "पेमेंट या ऑर्डर बनाने वाली `POST` APIs में `Idempotency-Key` हेडर सपोर्ट जोड़ें।",
+      "OpenAPI / Swagger से API डॉक्यूमेंटेशन और ऑटोमैटिक टेस्टिंग एक साथ अपडेट रखें।"
+    ],
+    "pitfallsHi": [
+      "सीधे `User.create(req.body)` चलाने से Mass Assignment बग—अटैकर `role: \"admin\"` भेज सकता है।",
+      "Node.js के सिंगल थ्रेड को बड़े सिंक्रोनस लूप या भारी कैलकुलेशन से जाम कर देना।",
+      "गलती होने पर भी `200 OK` के साथ `{ error: true }` भेजना।",
+      "डेटाबेस क्वेरी पर टाइमआउट न लगाना जिससे धीमी क्वेरी पूरा सर्वर रोक दे।"
+    ],
+    "youtubeVideos": [
+      {
+        "videoId": "Oe421EPjeBE",
+        "url": "https://www.youtube.com/watch?v=Oe421EPjeBE",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/Oe421EPjeBE",
+        "title": "Node.js and Express.js - Full Course",
+        "channel": "freeCodeCamp.org",
+        "lang": "en"
+      },
+      {
+        "videoId": "S5EpsMjel-M",
+        "url": "https://www.youtube.com/watch?v=S5EpsMjel-M",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/S5EpsMjel-M",
+        "title": "Custom api response and error handling | chai aur backend",
+        "channel": "Chai aur Code",
+        "lang": "hi"
+      },
+      {
+        "videoId": "4yqu8YF29cU",
+        "url": "https://www.youtube.com/watch?v=4yqu8YF29cU",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/4yqu8YF29cU",
+        "title": "MongoDB Full Tutorial w/ Node.js, Express, & Mongoose",
+        "channel": "freeCodeCamp.org",
+        "lang": "en"
+      }
+    ]
+  },
+  "url-shortener-analytics": {
+    "titleHi": "Scalable URL Shortener with Click Analytics — हिंदी गाइड",
+    "summaryHi": "Design a REST API that issues short Base62 links, redirects at low latency with Redis caching, and logs click metrics. — यह हैंड्स-ऑन प्रोजेक्ट (Intermediate, ~12 घंटे) आपको असली काम का अनुभव और पोर्टफोलियो बिल्ड देने के लिए तैयार किया गया है।",
+    "architectureHintHi": "आर्किटेक्चर सलाह: Check Redis first on `GET /:code`; only fall back to Postgres on cache miss and update click counters asynchronously. | मुख्य कौशल: REST APIs, PostgreSQL, Redis, Rate Limiting।",
+    "howToBuildStepsHi": [
+      "हर आने वाले `req.body`, `params` और `query` को एंट्री पर ही Zod या Pydantic से जांचें—कभी भी कच्चा डेटा सीधे डेटाबेस में न डालें।",
+      "हमेशा सही HTTP स्टेटस कोड और साफ JSON एरर स्ट्रक्चर (`{ error: { code, message } }`) भेजें और प्रोडक्शन में stack trace छुपाएँ।",
+      "बड़ी टेबल्स में `OFFSET` की बजाय Cursor/Keyset पेजिनेशन और अधिकतम `limit` (जैसे 100) लागू करें।",
+      "पेमेंट या ऑर्डर बनाने वाली `POST` APIs में `Idempotency-Key` हेडर सपोर्ट जोड़ें।",
+      "OpenAPI / Swagger से API डॉक्यूमेंटेशन और ऑटोमैटिक टेस्टिंग एक साथ अपडेट रखें।"
+    ],
+    "pitfallsHi": [
+      "सीधे `User.create(req.body)` चलाने से Mass Assignment बग—अटैकर `role: \"admin\"` भेज सकता है।",
+      "Node.js के सिंगल थ्रेड को बड़े सिंक्रोनस लूप या भारी कैलकुलेशन से जाम कर देना।",
+      "गलती होने पर भी `200 OK` के साथ `{ error: true }` भेजना।",
+      "डेटाबेस क्वेरी पर टाइमआउट न लगाना जिससे धीमी क्वेरी पूरा सर्वर रोक दे।"
+    ],
+    "youtubeVideos": [
+      {
+        "videoId": "qw--VYLpxG4",
+        "url": "https://www.youtube.com/watch?v=qw--VYLpxG4",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/qw--VYLpxG4",
+        "title": "Learn PostgreSQL Tutorial - Full Course for Beginners",
+        "channel": "freeCodeCamp.org",
+        "lang": "en"
+      },
+      {
+        "videoId": "S5EpsMjel-M",
+        "url": "https://www.youtube.com/watch?v=S5EpsMjel-M",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/S5EpsMjel-M",
+        "title": "Custom api response and error handling | chai aur backend",
+        "channel": "Chai aur Code",
+        "lang": "hi"
+      },
+      {
+        "videoId": "_x1GskHtJxo",
+        "url": "https://www.youtube.com/watch?v=_x1GskHtJxo",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/_x1GskHtJxo",
+        "title": "Give me 5 minutes and I'll show you what really happens when you type a URL and press Enter",
+        "channel": "TechWorld with Nana",
+        "lang": "en"
+      }
+    ]
+  },
+  "realtime-collab-notes": {
+    "titleHi": "Full Stack Team Notes & Live Presence App — हिंदी गाइड",
+    "summaryHi": "Ship a full-stack workspace with auth, role-based sharing, Markdown preview, and live collaborator updates. — यह हैंड्स-ऑन प्रोजेक्ट (Advanced, ~22 घंटे) आपको असली काम का अनुभव और पोर्टफोलियो बिल्ड देने के लिए तैयार किया गया है।",
+    "architectureHintHi": "आर्किटेक्चर सलाह: Keep your Markdown parser sanitized (e.g., DOMPurify) before rendering any user-authored HTML. | मुख्य कौशल: React, TypeScript, PostgreSQL, WebSockets, CI/CD।",
+    "howToBuildStepsHi": [
+      "हर API रूट और डेटाबेस क्वेरी में लॉग-इन चेक के साथ-साथ मालिकाना हक (`ownerId === req.user.id`) जरूर जांचें।",
+      "पासवर्ड हैश करने के लिए हमेशा Argon2id या bcrypt का उपयोग करें—कभी भी सादा SHA-256 या प्लेन टेक्स्ट पासवर्ड न रखें।",
+      "SQL/NoSQL Injection रोकने के लिए हमेशा Parameterized Queries (`$1`, `$2`) और सख्त स्कीमा वैलिडेशन लगाएँ।",
+      "हर Pull Request पर Gitleaks / `npm audit` / SAST स्कैनर चलाएँ ताकि कोई लीक कीज़ मर्ज न हो।",
+      "Playwright टेस्ट में CSS क्लास या `sleep(3000)` की जगह `getByRole()` और ऑटो-रीट्राई असर्शन इस्तेमाल करें।"
+    ],
+    "pitfallsHi": [
+      "सिर्फ Auth मिडलवेयर लगाकर यह भूल जाना कि रिकॉर्ड की ओनरशिप भी चेक करनी है (BOLA बग)।",
+      "टेस्ट में `waitForTimeout(3000)` स्लीप डालना जिससे टेस्ट धीमे और अस्थिर बनते हैं।",
+      "क्लाइंट को डेटाबेस के पूरे एरर/टेबल नाम प्रिंट करके वापस भेजना।",
+      "फेल होते सिक्योरिटी या टाइप चेक्स को `--force` या इग्नोर करके प्रोडक्शन में भेजना।"
+    ],
+    "youtubeVideos": [
+      {
+        "videoId": "vLnPwxZdW4Y",
+        "url": "https://www.youtube.com/watch?v=vLnPwxZdW4Y",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/vLnPwxZdW4Y",
+        "title": "C++ Tutorial for Beginners - Full Course",
+        "channel": "freeCodeCamp.org",
+        "lang": "en"
+      },
+      {
+        "videoId": "j8nAHeVKL08",
+        "url": "https://www.youtube.com/watch?v=j8nAHeVKL08",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/j8nAHeVKL08",
+        "title": "C++ Tutorial for Beginners in Hindi #1 | Introduction to C++, Installing VS Code & g++",
+        "channel": "CodeWithHarry",
+        "lang": "hi"
+      },
+      {
+        "videoId": "30LWjhZzg50",
+        "url": "https://www.youtube.com/watch?v=30LWjhZzg50",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/30LWjhZzg50",
+        "title": "Learn TypeScript – Full Tutorial",
+        "channel": "freeCodeCamp.org",
+        "lang": "en"
+      }
+    ]
+  },
+  "docker-log-watcher-ci": {
+    "titleHi": "Automated Server Health & Zero-Downtime Deploy Pipeline — हिंदी गाइड",
+    "summaryHi": "Build a multi-stage Dockerfile, Nginx reverse proxy with health checks, and automated GitHub Actions deploy pipeline. — यह हैंड्स-ऑन प्रोजेक्ट (Intermediate, ~10 घंटे) आपको असली काम का अनुभव और पोर्टफोलियो बिल्ड देने के लिए तैयार किया गया है।",
+    "architectureHintHi": "आर्किटेक्चर सलाह: Use `depends_on` with `condition: service_healthy` in Docker Compose so apps never boot before Postgres is ready. | मुख्य कौशल: Docker, Nginx, GitHub Actions, Linux।",
+    "howToBuildStepsHi": [
+      "हमेशा 2-स्टेज (Multi-stage) `Dockerfile` बनाएँ, `USER` नॉन-रूट रखें और `.dockerignore` से `node_modules`/`.git` बाहर रखें।",
+      "Docker लेयर कैश तेज रखने के लिए `COPY package*.json` और `npm ci` को कोड कॉपी से ऊपर रखें।",
+      "Zero-downtime रोलआउट के लिए `/healthz` व `/readyz` प्रोब्स और सही `SIGTERM` शटडाउन हैंडल करें।",
+      "Terraform स्टेट को रिमोट लॉकिंग के साथ रखें और `apply` से पहले हमेशा `terraform plan` ध्यान से पढ़ें।",
+      "AWS/Linux में हमेशा Least-Privilege IAM रोल्स, SSH कीज़ और बजट/बिलिंग अलर्ट लगाएँ।"
+    ],
+    "pitfallsHi": [
+      "कंटेनर को `root` यूज़र से चलाना या इमेज के अंदर `.env`/API सीक्रेट कॉपी कर देना।",
+      "Kubernetes में Memory/CPU Limits न लगाने से पूरे नोड का क्रैश (OOMKill) होना।",
+      "Terraform के साथ-साथ क्लाउड कंसोल में हाथ से सेटिंग बदलकर State Drift पैदा करना।",
+      "लॉग्स और अलर्ट्स सेट किए बिना प्रोडक्शन में ऐप लाइव कर देना।"
+    ],
+    "youtubeVideos": [
+      {
+        "videoId": "8944biinHgE",
+        "url": "https://www.youtube.com/watch?v=8944biinHgE",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/8944biinHgE",
+        "title": "Git Explained in 25 Mins | Git and GitHub Tutorial",
+        "channel": "TechWorld with Nana",
+        "lang": "en"
+      },
+      {
+        "videoId": "pOV4EjUtl70",
+        "url": "https://www.youtube.com/watch?v=pOV4EjUtl70",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/pOV4EjUtl70",
+        "title": "How to deploy backend code in production",
+        "channel": "Chai aur Code",
+        "lang": "hi"
+      },
+      {
+        "videoId": "ZtqBQ68cfJc",
+        "url": "https://www.youtube.com/watch?v=ZtqBQ68cfJc",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/ZtqBQ68cfJc",
+        "title": "The 50 Most Popular Linux & Terminal Commands - Full Course for Beginners",
+        "channel": "freeCodeCamp.org",
+        "lang": "en"
+      }
+    ]
+  },
+  "sql-ecommerce-cohort-lab": {
+    "titleHi": "E-Commerce Revenue & Cohort Retention SQL Suite — हिंदी गाइड",
+    "summaryHi": "Write window-function and CTE queries to compute customer LTV, churn cohorts, and top SKUs. — यह हैंड्स-ऑन प्रोजेक्ट (Intermediate, ~8 घंटे) आपको असली काम का अनुभव और पोर्टफोलियो बिल्ड देने के लिए तैयार किया गया है।",
+    "architectureHintHi": "आर्किटेक्चर सलाह: Pre-aggregate order totals per user in a clean CTE before joining into cohort date buckets. | मुख्य कौशल: SQL Joins, CTEs, Window Functions, EXPLAIN ANALYZE।",
+    "howToBuildStepsHi": [
+      "किसी भी धीमी SQL क्वेरी पर अंदाज़ा लगाने की बजाय सबसे पहले `EXPLAIN (ANALYZE, BUFFERS)` चलाकर प्लान देखें।",
+      "Composite Index में पहले बराबर तुलना (`tenant_id = ?`) और बाद में रेंज/सॉर्ट (`created_at DESC`) कॉलम रखें।",
+      "ORM लूप्स या GraphQL रिज़ॉल्वर में N+1 क्वेरी समस्या से बचने के लिए `JOIN`, `IN (...)` या DataLoader इस्तेमाल करें।",
+      "Redis कैश में हर बार TTL के साथ थोड़ा रैंडम जिटर (jitter) जोड़ें ताकि एक साथ हज़ारों कीज़ एक्सपायर न हों।",
+      "पैसे या स्टॉक जैसे संवेदनशील बदलाव हमेशा `BEGIN ... COMMIT` ट्रांजैक्शन के अंदर करें।"
+    ],
+    "pitfallsHi": [
+      "हर कॉलम पर अंधाधुंध इंडेक्स बनाना, जिससे `INSERT`/`UPDATE` धीमे हो जाते हैं।",
+      "लाइव भारी टेबल पर `CONCURRENTLY` के बिना इंडेक्स बनाकर पूरा डेटाबेस लॉक कर देना।",
+      "GraphQL में क्वेरी डेप्थ लिमिट न रखने से नेस्टेड DoS अटैक का खतरा होना।",
+      "Redis को बिना बैकअप या फॉलबैक के मुख्य स्थायी डेटाबेस मान लेना।"
+    ],
+    "youtubeVideos": [
+      {
+        "videoId": "HXV3zeQKqGY",
+        "url": "https://www.youtube.com/watch?v=HXV3zeQKqGY",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/HXV3zeQKqGY",
+        "title": "SQL Tutorial - Full Database Course for Beginners",
+        "channel": "freeCodeCamp.org",
+        "lang": "en"
+      },
+      {
+        "videoId": "yE6tIle64tU",
+        "url": "https://www.youtube.com/watch?v=yE6tIle64tU",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/yE6tIle64tU",
+        "title": "SQL Full Course in Hindi (2027) | Complete MySQL Tutorial for Beginners in 1 Video + Free Notes",
+        "channel": "CodeWithHarry",
+        "lang": "hi"
+      },
+      {
+        "videoId": "7S_tz1z_5bA",
+        "url": "https://www.youtube.com/watch?v=7S_tz1z_5bA",
+        "embedUrl": "https://www.youtube-nocookie.com/embed/7S_tz1z_5bA",
+        "title": "SQL Course for Beginners [Full Course]",
+        "channel": "Programming with Mosh",
+        "lang": "en"
+      }
+    ]
+  }
+}

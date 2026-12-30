@@ -1,14 +1,37 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Video, PlayCircle, Search, Clock, CheckCircle2, ArrowRight, FileText } from 'lucide-react';
 import { useCatalog } from '../store/useCatalogStore';
+import { useLearner } from '../store/useLearnerStore';
+import { LangSwitcher } from '../components/common/LangSwitcher';
+import { YouTubeEmbedCard } from '../components/common/YouTubeEmbedCard';
+import type { VerifiedVideoRef } from '../types/trailmap';
+
+interface CatalogVideoWithTags extends VerifiedVideoRef {
+  tags?: string[];
+}
 
 export function VideosPage() {
   const { slug } = useParams<{ slug?: string }>();
   const { catalog } = useCatalog();
+  const { learner } = useLearner();
   const [query, setQuery] = useState('');
   const [selectedTracks, setSelectedTracks] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<'newest' | 'shortest'>('newest');
+  const [ytPool, setYtPool] = useState<CatalogVideoWithTags[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${import.meta.env.BASE_URL || '/'}data/verified-youtube.json`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((j) => {
+        if (active && Array.isArray(j)) setYtPool(j);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const trackCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -70,12 +93,15 @@ export function VideosPage() {
               <span>›</span>
               <span className="text-slate-900 dark:text-white font-bold">{video.title}</span>
             </div>
-            <Link
-              to={`/r/${video.roadmapSlug}`}
-              className="inline-flex items-center gap-1 rounded-xl bg-yellow-300 border-2 border-slate-900 px-3.5 py-1.5 text-xs font-bold text-slate-950"
-            >
-              Open {video.roadmapSlug} Roadmap <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <LangSwitcher />
+              <Link
+                to={`/r/${video.roadmapSlug}`}
+                className="inline-flex items-center gap-1 rounded-xl bg-yellow-300 border-2 border-slate-900 px-3.5 py-1.5 text-xs font-bold text-slate-950"
+              >
+                Open {video.roadmapSlug} Roadmap <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -89,12 +115,12 @@ export function VideosPage() {
                     <video src={embedUrl} controls className="w-full aspect-video" />
                   )
                 ) : (
-                  <div className="aspect-video p-6 sm:p-10 flex flex-col justify-between bg-hero-grid">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-yellow-300 text-slate-950">
+                  <div className="aspect-video p-6 sm:p-10 flex flex-col justify-between gap-3 bg-hero-grid">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-yellow-300 text-slate-950 shrink-0">
                         Walkthrough Guide · {video.durationTarget}
                       </span>
-                      <span className="text-xs font-mono-code text-slate-400">
+                      <span className="text-xs font-mono-code text-slate-400 break-all">
                         public/{video.folderPath}/{video.fileName}
                       </span>
                     </div>
@@ -116,6 +142,23 @@ export function VideosPage() {
                   </div>
                 )}
               </div>
+
+              {/* Curated YouTube Tutorials matched to this roadmap track */}
+              {(() => {
+                const trackMatched = ytPool.filter(
+                  (v) =>
+                    (v.tags || []).includes(video.roadmapSlug) ||
+                    v.title.toLowerCase().includes(video.roadmapSlug.replace(/-/g, ' '))
+                );
+                const fallbackList = trackMatched.length > 0 ? trackMatched : ytPool.slice(0, 3);
+                return fallbackList.length > 0 ? (
+                  <YouTubeEmbedCard
+                    videos={fallbackList.slice(0, 4)}
+                    preferredLang={learner.preferredLang || 'both'}
+                    heading={`Related Verified YouTube Lessons (${video.roadmapSlug})`}
+                  />
+                ) : null;
+              })()}
 
               {/* Chapters & Transcript Notes */}
               <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">

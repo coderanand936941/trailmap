@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ShieldCheck, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { useCatalog } from '../store/useCatalogStore';
 import { useLearner } from '../store/useLearnerStore';
 import { RoadmapCanvas } from '../components/roadmap/RoadmapCanvas';
 import { TopicDrawer } from '../components/roadmap/TopicDrawer';
+import { LangSwitcher } from '../components/common/LangSwitcher';
+import { fetchTopicPack } from '../utils/useKnowledgePack';
 import type { RoadmapNode } from '../types/trailmap';
 
 export function BestPracticesPage() {
@@ -13,6 +15,10 @@ export function BestPracticesPage() {
   const { learner } = useLearner();
   const [selectedNode, setSelectedNode] = useState<RoadmapNode | null>(null);
   const [beginnerOnly, setBeginnerOnly] = useState(false);
+
+  useEffect(() => {
+    if (slug) void fetchTopicPack(slug);
+  }, [slug]);
 
   const list = catalog.roadmaps.filter((r) => r.kind === 'best-practice');
 
@@ -32,15 +38,18 @@ export function BestPracticesPage() {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-8 px-4">
         <div className="max-w-7xl mx-auto space-y-6">
-          <div>
-            <Link
-              to="/best-practices"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-950"
-            >
-              <ArrowLeft className="h-4 w-4" /> All Best Practices
-            </Link>
-            <h1 className="text-3xl font-extrabold font-casual mt-2">{bp.title}</h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">{bp.description}</p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <Link
+                to="/best-practices"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-950"
+              >
+                <ArrowLeft className="h-4 w-4" /> All Best Practices
+              </Link>
+              <h1 className="text-3xl font-extrabold font-casual mt-2">{bp.title}</h1>
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">{bp.description}</p>
+            </div>
+            <LangSwitcher />
           </div>
 
           <RoadmapCanvas

@@ -17,6 +17,7 @@ import type {
   CustomPersonalRoadmap,
   LearnerState,
   NodeStatus,
+  PreferredLanguage,
   SkillProfileConfig,
 } from '../types/trailmap';
 
@@ -30,6 +31,7 @@ const DEFAULT_LEARNER: LearnerState = {
   profileHandle: 'dev_explorer',
   targetRoleSlug: 'frontend',
   theme: 'light',
+  preferredLang: 'both',
   xp: 50,
   streakDays: 1,
   longestStreak: 1,
@@ -73,6 +75,7 @@ interface LearnerContextValue {
   toggleCourseLesson: (courseSlug: string, lessonSlug: string) => boolean;
   logPomodoro: (minutes: number, topicTitle?: string) => number;
   toggleTheme: () => void;
+  setPreferredLang: (lang: PreferredLanguage) => void;
   updateProfile: (name: string, handle: string, targetRoleSlug: string) => void;
   saveSkillProfile: (partial: Partial<SkillProfileConfig>) => Promise<void>;
   setRoadmapPersonalization: (slug: string, level: string, goal: string) => void;
@@ -190,6 +193,7 @@ export function LearnerProvider({ children }: { children: React.ReactNode }) {
               pomodoroSessions: seeded.pomodoroSessions,
               learner: {
                 longestStreak: seeded.longestStreak,
+                preferredLang: seeded.preferredLang,
                 courseProgress: seeded.courseProgress,
                 personalizedTracks: seeded.personalizedTracks,
                 skillProfile: seeded.skillProfile,
@@ -282,6 +286,7 @@ export function LearnerProvider({ children }: { children: React.ReactNode }) {
           pomodoroSessions: learner.pomodoroSessions,
           learner: {
             longestStreak: learner.longestStreak,
+            preferredLang: learner.preferredLang,
             courseProgress: learner.courseProgress,
             personalizedTracks: learner.personalizedTracks,
             skillProfile: learner.skillProfile,
@@ -572,6 +577,10 @@ export function LearnerProvider({ children }: { children: React.ReactNode }) {
     setLearner((prev) => ({ ...prev, theme: prev.theme === 'dark' ? 'light' : 'dark' }));
   }, []);
 
+  const setPreferredLang = useCallback((lang: PreferredLanguage) => {
+    setLearner((prev) => ({ ...prev, preferredLang: lang }));
+  }, []);
+
   const updateProfile = useCallback((name: string, handle: string, targetRoleSlug: string) => {
     const cleanHandle = handle.trim().replace(/^@+/, '').replace(/[^a-zA-Z0-9_-]/g, '') || 'explorer';
     setLearner((prev) => ({
@@ -731,6 +740,7 @@ export function LearnerProvider({ children }: { children: React.ReactNode }) {
         toggleCourseLesson,
         logPomodoro,
         toggleTheme,
+        setPreferredLang,
         updateProfile,
         saveSkillProfile,
         setRoadmapPersonalization,

@@ -33,6 +33,7 @@ import { useCatalog } from '../../store/useCatalogStore';
 import { useLearner } from '../../store/useLearnerStore';
 import { useAuth } from '../../store/useAuthStore';
 import { useToast } from './ToastProvider';
+import { LangSwitcher } from '../common/LangSwitcher';
 
 export function SidebarShell({
   onOpenSearch,
@@ -128,6 +129,8 @@ export function SidebarShell({
             ⌘K
           </kbd>
         </button>
+
+        <LangSwitcher compact />
       </div>
 
       {/* Main Nav Links */}

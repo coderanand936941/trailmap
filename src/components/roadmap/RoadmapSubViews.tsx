@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FolderGit2, ArrowRight, Sparkles, Copy, CheckCircle2 } from 'lucide-react';
+import { FolderGit2, ArrowRight, Sparkles, Copy, CheckCircle2, BookOpen } from 'lucide-react';
 import type { Roadmap } from '../../types/trailmap';
 import { useCatalog } from '../../store/useCatalogStore';
 import { useToast } from '../layout/ToastProvider';
@@ -82,6 +82,14 @@ export function RoadmapCheatSheetTab({ roadmap }: { roadmap: Roadmap }) {
               </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{node.description}</p>
+            <div className="pt-1 flex items-center justify-between text-xs font-bold">
+              <Link
+                to={`/topic/${roadmap.slug}/${node.id}`}
+                className="inline-flex items-center gap-1 text-blue-600 dark:text-yellow-300 hover:underline"
+              >
+                <BookOpen className="h-3.5 w-3.5" /> Read 2-Page Guide (EN / हिंदी) →
+              </Link>
+            </div>
             {node.snippet && (
               <div className="relative rounded-xl bg-slate-950 text-slate-100 p-3 text-[11px] font-mono-code overflow-x-auto">
                 <button

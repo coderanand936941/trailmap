@@ -2,14 +2,22 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Clock, Copy, Search, Lightbulb } from 'lucide-react';
 import { useCatalog } from '../store/useCatalogStore';
+import { useLearner } from '../store/useLearnerStore';
 import { useToast } from '../components/layout/ToastProvider';
+import { useBilingualGuides } from '../utils/useKnowledgePack';
+import { LangSwitcher } from '../components/common/LangSwitcher';
+import { YouTubeEmbedCard } from '../components/common/YouTubeEmbedCard';
+import { renderFormattedText, showEn, showHi } from '../utils/topicMarkdown';
 
 export function GuidesPage() {
   const { slug } = useParams<{ slug?: string }>();
   const { catalog } = useCatalog();
+  const { learner } = useLearner();
+  const bilingualMap = useBilingualGuides();
   const { pushToast } = useToast();
   const [query, setQuery] = useState('');
   const [tag, setTag] = useState<'All' | 'Guide' | 'Interview' | 'Deep Dive'>('All');
+  const lang = learner.preferredLang || 'both';
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -37,16 +45,21 @@ export function GuidesPage() {
       );
     }
 
+    const bi = bilingualMap?.[guide.slug];
+
     return (
       <div className="min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-10 px-4">
         <article className="max-w-3xl mx-auto space-y-8">
           <div>
-            <Link
-              to="/guides"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-950"
-            >
-              <ArrowLeft className="h-4 w-4" /> All Guides
-            </Link>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Link
+                to="/guides"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-yellow-300"
+              >
+                <ArrowLeft className="h-4 w-4" /> All Guides
+              </Link>
+              <LangSwitcher />
+            </div>
 
             <div className="flex flex-wrap items-center gap-2 mt-4">
               <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">
@@ -62,12 +75,50 @@ export function GuidesPage() {
             </div>
 
             <h1 className="text-3xl sm:text-4xl font-extrabold font-casual mt-3 leading-tight">
-              {guide.title}
+              {showEn(lang) ? guide.title : bi?.titleHi || guide.title}
             </h1>
-            <p className="text-base text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
-              {guide.summary}
-            </p>
+            {lang === 'both' && bi?.titleHi && (
+              <p className="text-base font-bold text-amber-700 dark:text-amber-300 mt-1">{bi.titleHi}</p>
+            )}
+            {showEn(lang) && (
+              <p className="text-base text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+                {guide.summary}
+              </p>
+            )}
+            {showHi(lang) && bi?.summaryHi && (
+              <p className="text-sm sm:text-base text-slate-700 dark:text-amber-200 mt-3 leading-relaxed rounded-xl bg-amber-50/50 dark:bg-amber-950/10 border border-amber-200/70 dark:border-amber-900/40 p-3.5">
+                🇮🇳 {renderFormattedText(bi.summaryHi)}
+              </p>
+            )}
           </div>
+
+          {bi && bi.youtubeVideos.length > 0 && (
+            <YouTubeEmbedCard videos={bi.youtubeVideos} preferredLang={lang} />
+          )}
+
+          {showHi(lang) && bi && (
+            <div className="rounded-2xl border border-amber-200 dark:border-amber-900/40 bg-amber-50/40 dark:bg-amber-950/10 p-6 space-y-4">
+              <h2 className="text-xl font-extrabold font-casual text-amber-900 dark:text-amber-300">
+                🇮🇳 हिंदी विस्तृत गाइड (Hindi Deep Dive)
+              </h2>
+              <div className="text-sm sm:text-base leading-relaxed space-y-2">
+                {renderFormattedText(bi.deepDiveIntroHi)}
+              </div>
+              <div className="text-sm leading-relaxed space-y-2 pt-2 border-t border-amber-200/70 dark:border-amber-900/30">
+                {renderFormattedText(bi.howItWorksHi)}
+              </div>
+              <div>
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-2">
+                  स्टेप-बाय-स्टेप उपयोग:
+                </h3>
+                <ol className="list-decimal list-inside space-y-1.5 text-sm">
+                  {bi.stepsHi.map((st, idx) => (
+                    <li key={idx}>{renderFormattedText(st)}</li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          )}
 
           <div className="space-y-8 border-t border-slate-200 dark:border-slate-800 pt-6">
             {guide.sections.map((sec, idx) => (

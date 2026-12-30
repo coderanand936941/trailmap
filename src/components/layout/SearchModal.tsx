@@ -8,7 +8,7 @@ interface SearchEntry {
   id: string;
   title: string;
   subtitle: string;
-  group: 'Roadmap' | 'Best Practice' | 'Course' | 'Video' | 'Guide' | 'Project' | 'Quiz' | 'Page';
+  group: 'Roadmap' | 'Topic' | 'Best Practice' | 'Course' | 'Video' | 'Guide' | 'Project' | 'Quiz' | 'Page';
   to: string;
 }
 
@@ -34,6 +34,17 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
         subtitle: r.tagline,
         group: r.kind === 'best-practice' ? 'Best Practice' : 'Roadmap',
         to: r.kind === 'best-practice' ? `/best-practices/${r.slug}` : `/r/${r.slug}`,
+      });
+    });
+    catalog.roadmaps.forEach((r) => {
+      r.nodes.forEach((n) => {
+        items.push({
+          id: `tp-${r.slug}-${n.id}`,
+          title: n.title,
+          subtitle: `${r.title} · 2-Page EN/हिंदी Guide + YouTube`,
+          group: 'Topic',
+          to: `/topic/${r.slug}/${n.id}`,
+        });
       });
     });
     COURSES_AND_PACKS.forEach((c) => {
@@ -119,6 +130,8 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
     switch (g) {
       case 'Roadmap':
         return <Map className="h-4 w-4 text-yellow-500" />;
+      case 'Topic':
+        return <BookOpen className="h-4 w-4 text-cyan-500" />;
       case 'Best Practice':
         return <ShieldCheck className="h-4 w-4 text-emerald-500" />;
       case 'Course':

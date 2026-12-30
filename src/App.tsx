@@ -37,6 +37,9 @@ import {
 import { CustomPageView } from './pages/CustomPageView';
 
 const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
+const TopicArticlePage = lazy(() =>
+  import('./pages/TopicArticlePage').then((m) => ({ default: m.TopicArticlePage }))
+);
 
 const SLUG_ALIASES: Record<string, string> = {
   'full-stack': 'fullstack',
@@ -79,6 +82,14 @@ function AppShell() {
 
           <Route path="/roadmaps" element={<RoadmapsDirectoryPage />} />
           <Route path="/r/:slug" element={<RoadmapDetailPage />} />
+          <Route
+            path="/topic/:roadmapSlug/:nodeId"
+            element={
+              <Suspense fallback={<div className="p-16 text-center text-sm font-bold">Loading 2-Page Guide...</div>}>
+                <TopicArticlePage />
+              </Suspense>
+            }
+          />
           <Route path="/best-practices" element={<BestPracticesPage />} />
           <Route path="/best-practices/:slug" element={<BestPracticesPage />} />
 

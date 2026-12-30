@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Github, SlidersHorizontal, ExternalLink, Compass } from 'lucide-react';
+import { Github, ExternalLink, Compass, Code2 } from 'lucide-react';
 import { useCatalog } from '../../store/useCatalogStore';
 
 export function Footer() {
@@ -22,7 +22,7 @@ export function Footer() {
             </div>
             <p className="text-sm text-slate-400 max-w-md leading-relaxed">
               {catalog.settings.tagline} Track topics, take timed quizzes, run Pomodoro sprints,
-              compare career tracks, and manage everything cleanly from the built-in Admin Studio.
+              compare career tracks, and practice in the interactive Code Playground.
             </p>
             <div className="flex flex-wrap items-center gap-2.5 pt-2">
               <a
@@ -36,11 +36,11 @@ export function Footer() {
                 <ExternalLink className="h-3 w-3 opacity-70" />
               </a>
               <Link
-                to="/admin"
+                to="/playground"
                 className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 px-3.5 py-2 text-xs font-bold text-white transition"
               >
-                <SlidersHorizontal className="h-4 w-4" />
-                Open Admin Portal
+                <Code2 className="h-4 w-4" />
+                Code Playground
               </Link>
               <Link
                 to="/get-started"
@@ -74,7 +74,7 @@ export function Footer() {
               <li><Link to="/about" className="hover:text-yellow-300 transition">About & FAQs</Link></li>
               <li><Link to="/advertise" className="hover:text-yellow-300 transition">Advertise</Link></li>
               <li><Link to="/changelog" className="hover:text-yellow-300 transition">Changelog</Link></li>
-              <li><Link to="/admin" className="text-blue-400 hover:text-blue-300 font-semibold transition">Admin Studio & Scripts</Link></li>
+              <li><Link to="/skill-gap" className="text-emerald-400 hover:text-emerald-300 font-semibold transition">Skill-Gap Check</Link></li>
               {footerCustomPages.map((cp) => (
                 <li key={cp.slug}>
                   <Link to={`/page/${cp.slug}`} className="hover:text-yellow-300 transition">
@@ -94,22 +94,12 @@ export function Footer() {
             <Link to="/privacy" className="hover:text-slate-300">Privacy</Link>
           </div>
           <div className="flex items-center gap-4">
-            <a
-              href="https://coderanand936941.github.io/trailmap/"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-slate-300"
-            >
-              Main Live Link
-            </a>
-            <a
-              href="https://coderanand936941.github.io/trailmap/admin/"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-slate-300"
-            >
-              Admin Live Link
-            </a>
+            <Link to="/roadmaps" className="hover:text-slate-300">
+              All Trails
+            </Link>
+            <Link to="/playground" className="hover:text-slate-300">
+              Code Sandbox
+            </Link>
             <a
               href={catalog.settings.githubRepoUrl}
               target="_blank"

@@ -130,13 +130,13 @@ export function VideosPage() {
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800 text-xs">
                       <span className="text-slate-400">
-                        Full 5-part chapter notes & recording script available below (MP4 slot ready in Admin).
+                        Full 5-part study chapter notes & curated YouTube lessons available below.
                       </span>
                       <Link
-                        to="/admin"
+                        to={`/r/${video.roadmapSlug}`}
                         className="rounded-lg bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 font-bold"
                       >
-                        Upload / Link Video in Admin →
+                        Open Roadmap Trail →
                       </Link>
                     </div>
                   </div>

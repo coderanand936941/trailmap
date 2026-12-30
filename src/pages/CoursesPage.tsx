@@ -257,7 +257,7 @@ export function CoursesPage() {
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800">
                           <span className="text-xs text-slate-400">
-                            Tip: Drop an MP4 in Admin Video Studio anytime to play full video right here.
+                            Explore bilingual study notes, code snippets, and verified tutorials below.
                           </span>
                           <button
                             onClick={() => {

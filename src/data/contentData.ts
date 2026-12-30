@@ -713,8 +713,8 @@ export const INITIAL_CHANGELOG: ChangelogItem[] = [
   {
     id: 'chg-1',
     date: 'Dec 2026',
-    title: 'TrailMap 1.0 Launch — Casual Interactive Roadmaps & Admin Studio',
-    summary: 'Launched TrailMap with interactive SVG flowcharts, Study Pomodoro timer, XP streaks, Skill Radar, Side-by-Side Comparator, and full Admin CMS.',
+    title: 'TrailMap 1.0 Launch — Casual Interactive Developer Roadmaps',
+    summary: 'Launched TrailMap with interactive SVG flowcharts, Study Pomodoro timer, XP streaks, Skill Radar, Side-by-Side Comparator, and Project Tracks.',
     tag: 'Feature',
     link: '/roadmaps',
   },

@@ -8,7 +8,6 @@ import {
   Sun,
   Moon,
   Github,
-  SlidersHorizontal,
   X,
   Compass,
   BookOpen,
@@ -192,18 +191,6 @@ export function Navbar({
             >
               <Github className="h-4 w-4" />
             </a>
-
-            <Link
-              to="/admin"
-              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-bold transition whitespace-nowrap ${
-                isActive('/admin')
-                  ? 'bg-yellow-300 text-slate-950'
-                  : 'bg-blue-600 hover:bg-blue-500 text-white'
-              }`}
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
-              <span>Admin</span>
-            </Link>
 
             <Link
               to="/profile"

@@ -68,7 +68,7 @@ export function RoadmapDetailPage() {
     return (
       <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
         <h1 className="text-3xl font-extrabold font-casual">Roadmap Not Found</h1>
-        <p className="text-sm text-slate-500">This roadmap slug doesn’t exist yet—or you can create it in the Admin Studio!</p>
+        <p className="text-sm text-slate-500">This roadmap slug doesn’t exist yet—browse our active trails below!</p>
         <Link to="/roadmaps" className="inline-block rounded-xl bg-slate-900 text-yellow-300 px-5 py-2.5 text-sm font-bold">
           ← Browse All Roadmaps
         </Link>

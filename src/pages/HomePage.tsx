@@ -552,14 +552,13 @@ export function HomePage() {
         <div className="rounded-2xl border-2 border-slate-900 dark:border-slate-700 bg-yellow-300 text-slate-950 p-6 flex flex-col justify-between shadow-[5px_5px_0px_0px_#0f172a]">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-950 text-yellow-300">
-              Creator Ready
+              Practice & Career Ready
             </span>
             <h3 className="text-2xl font-extrabold font-casual mt-3">
-              Manage Trails & Extra Pages Anytime
+              Run Code & Check Your Job Readiness
             </h3>
             <p className="text-sm text-slate-800 mt-2 leading-relaxed">
-              Add new roadmaps, edit guides, create custom extra pages, and manage video scripts directly
-              from the built-in TrailMap Admin Studio.
+              Test HTML/CSS/JS widgets live in the browser sandbox or paste any job description to map missing skills directly to 2-page bilingual study guides.
             </p>
           </div>
           <div className="space-y-2 mt-6">
@@ -570,10 +569,10 @@ export function HomePage() {
               <CheckCircle2 className="h-4 w-4" /> {catalog.projects.length} Hands-On Portfolio Builds
             </div>
             <Link
-              to="/admin"
+              to="/skill-gap"
               className="mt-3 block w-full text-center rounded-xl bg-slate-950 text-yellow-300 py-2.5 text-sm font-bold hover:bg-slate-800 transition"
             >
-              Open Admin Studio →
+              Open Skill-Gap Check →
             </Link>
           </div>
         </div>

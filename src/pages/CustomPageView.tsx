@@ -12,7 +12,7 @@ export function CustomPageView() {
       <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
         <h1 className="text-3xl font-extrabold font-casual">Page Not Found</h1>
         <p className="text-sm text-slate-500">
-          This custom page doesn’t exist or isn’t published yet. You can create or publish pages in the Admin Studio!
+          This custom page doesn’t exist or isn’t published yet.
         </p>
         <Link to="/" className="inline-block rounded-xl bg-slate-900 text-yellow-300 px-5 py-2.5 text-sm font-bold">
           ← Back Home

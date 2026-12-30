@@ -21,7 +21,7 @@ import { ContentCmsTab } from '../components/admin/ContentCmsTab';
 import { PagesCmsTab } from '../components/admin/PagesCmsTab';
 import { SyncDeployTab } from '../components/admin/SyncDeployTab';
 
-export function AdminPage() {
+export function AdminPage({ externalMainUrl }: { externalMainUrl?: string }) {
   const { catalog } = useCatalog();
   const [tab, setTab] = useState<'overview' | 'videos' | 'topics' | 'roadmaps' | 'content' | 'pages' | 'sync'>('overview');
   const [unlocked, setUnlocked] = useState(() => !catalog.settings.requireAdminPasscode);
@@ -86,12 +86,23 @@ export function AdminPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-yellow-300 text-slate-950 px-4 py-2 text-xs font-extrabold hover:bg-yellow-200"
-            >
-              View Main Website <ExternalLink className="h-3.5 w-3.5" />
-            </Link>
+            {externalMainUrl ? (
+              <a
+                href={externalMainUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-yellow-300 text-slate-950 px-4 py-2 text-xs font-extrabold hover:bg-yellow-200"
+              >
+                View Main Website <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            ) : (
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-yellow-300 text-slate-950 px-4 py-2 text-xs font-extrabold hover:bg-yellow-200"
+              >
+                View Main Website <ExternalLink className="h-3.5 w-3.5" />
+              </Link>
+            )}
           </div>
         </div>
 
@@ -126,7 +137,7 @@ export function AdminPage() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 pt-6">
-        {tab === 'overview' && <StudioOverviewTab onJumpTab={setTab} />}
+        {tab === 'overview' && <StudioOverviewTab onJumpTab={setTab} externalMainUrl={externalMainUrl} />}
         {tab === 'videos' && <VideoStudioTab />}
         {tab === 'topics' && <TopicArticlesCmsTab />}
         {tab === 'roadmaps' && <RoadmapsCmsTab />}

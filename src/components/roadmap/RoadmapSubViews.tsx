@@ -109,7 +109,7 @@ export function RoadmapCheatSheetTab({ roadmap }: { roadmap: Roadmap }) {
         ))}
       </div>
       {snippets.length === 0 && (
-        <p className="text-xs text-slate-400">Tip: You can add custom code snippets to any node from the Admin Studio.</p>
+        <p className="text-xs text-slate-400">Open any topic node or launch the Code Playground to experiment with interactive snippets.</p>
       )}
     </div>
   );

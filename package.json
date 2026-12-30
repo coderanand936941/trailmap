@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:cf:main": "vite build",
+    "build:cf:admin": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {

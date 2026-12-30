@@ -13,24 +13,39 @@ let projectsCache: Record<string, ProjectBilingualExtra> | null = null;
 let coursesCache: Record<string, CourseBilingualExtra> | null = null;
 
 const TOPIC_OVERRIDES_KEY = 'trailmap_topic_overrides_v1';
+let cloudTopicOverrides: Record<string, TopicDeepDive> = {};
+const overrideListeners = new Set<() => void>();
+
+export function setCloudTopicOverrides(next: Record<string, TopicDeepDive>) {
+  cloudTopicOverrides = next || {};
+  overrideListeners.forEach((fn) => fn());
+}
 
 export function getTopicOverrides(): Record<string, TopicDeepDive> {
   try {
     const raw = localStorage.getItem(TOPIC_OVERRIDES_KEY);
-    return raw ? (JSON.parse(raw) as Record<string, TopicDeepDive>) : {};
+    const local = raw ? (JSON.parse(raw) as Record<string, TopicDeepDive>) : {};
+    return { ...cloudTopicOverrides, ...local };
   } catch {
-    return {};
+    return { ...cloudTopicOverrides };
   }
 }
 
 export function saveTopicArticleOverride(roadmapSlug: string, nodeId: string, article: TopicDeepDive) {
-  const all = getTopicOverrides();
-  all[`${roadmapSlug}:${nodeId}`] = article;
+  let local: Record<string, TopicDeepDive> = {};
   try {
-    localStorage.setItem(TOPIC_OVERRIDES_KEY, JSON.stringify(all));
+    const raw = localStorage.getItem(TOPIC_OVERRIDES_KEY);
+    local = raw ? (JSON.parse(raw) as Record<string, TopicDeepDive>) : {};
+  } catch {
+    local = {};
+  }
+  local[`${roadmapSlug}:${nodeId}`] = article;
+  try {
+    localStorage.setItem(TOPIC_OVERRIDES_KEY, JSON.stringify(local));
   } catch {
     // quota safety
   }
+  overrideListeners.forEach((fn) => fn());
 }
 
 export function parseYouTubeVideo(rawUrl: string, title = 'Custom Video', channel = 'Community', lang: 'en' | 'hi' = 'en'): VerifiedVideoRef | null {
@@ -75,6 +90,15 @@ export function useTopicDeepDive(roadmapSlug?: string, nodeId?: string) {
     roadmapSlug && topicPackCache[roadmapSlug] ? topicPackCache[roadmapSlug] : null
   );
   const [loading, setLoading] = useState<boolean>(Boolean(roadmapSlug && !topicPackCache[roadmapSlug]));
+  const [, setRevision] = useState(0);
+
+  useEffect(() => {
+    const bump = () => setRevision((r) => r + 1);
+    overrideListeners.add(bump);
+    return () => {
+      overrideListeners.delete(bump);
+    };
+  }, []);
 
   useEffect(() => {
     if (!roadmapSlug) return;

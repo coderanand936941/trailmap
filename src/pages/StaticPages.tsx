@@ -69,13 +69,13 @@ export function TeamsPage() {
           <Users className="h-9 w-9 text-yellow-300" />
           <h1 className="text-3xl sm:text-4xl font-extrabold font-casual">TrailMap for Engineering Teams</h1>
           <p className="text-sm sm:text-base text-slate-300 max-w-2xl">
-            Align onboarding expectations, customize role tracks in the Admin Studio, and share interactive team standards—without per-seat SaaS bloat.
+            Align onboarding expectations, track shared engineering skills, and share interactive team standards—without per-seat SaaS bloat.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
-            ['Custom Internal Trails', 'Add your company stack, internal best practices, and onboarding checklists right from Admin.'],
+            ['Custom Personal Trails', 'Build tailored onboarding checklists and role tracks synced with your Firebase account.'],
             ['Shared Standards', 'Point junior engineers to visual Code Review, API Security, and Git Workflow diagrams.'],
             ['Zero Vendor Lock-in', 'Export and version-control your entire curriculum JSON directly inside your GitHub repo.'],
           ].map(([t, d]) => (
@@ -238,9 +238,9 @@ export function AdvertisePage() {
 export function AboutFaqPage() {
   const { catalog } = useCatalog();
   const faqs = [
-    ['What is TrailMap?', 'TrailMap is a casual, interactive developer roadmap & skill-tracking platform modeled after roadmap.sh—expanded with XP streaks, Pomodoro sprints, side-by-side comparisons, timed quizzes, and a full Admin CMS.'],
-    ['Why is there no AI Tutor chatbot?', 'TrailMap stays 100% static, fast, and backend-free so anyone can host it on GitHub Pages with zero API keys or subscription locks.'],
-    ['How do I add custom roadmaps, pages, or videos?', 'Open the Admin Portal (/admin) to add or edit roadmaps, extra pages, guides, quizzes, and view 7–8 minute scripts for every video folder.'],
+    ['What is TrailMap?', 'TrailMap is a casual, interactive developer roadmap & skill-tracking platform expanded with XP streaks, Pomodoro sprints, side-by-side comparisons, timed quizzes, bilingual guides, and an interactive Code Playground.'],
+    ['Why is there no AI Tutor chatbot?', 'TrailMap stays fast, focused, and distraction-free with structured developer roadmaps, interactive code labs, and verified tutorials—no subscription locks.'],
+    ['How do I create a custom roadmap?', 'Sign in and visit Account -> Custom Roadmaps to build, organize, and share custom learning trails.'],
     ['Where is my learning progress saved?', 'Your progress, notes, Pomodoro sessions, and XP save locally in your browser—and you can export/import a JSON backup anytime from your Profile.'],
   ];
 
@@ -271,7 +271,7 @@ export function TermsPage() {
         <FileText className="h-8 w-8 text-slate-500" />
         <h1 className="text-3xl font-extrabold font-casual">Terms of Use</h1>
         <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          TrailMap educational roadmaps, checklists, and project specs are provided for personal and team learning. External documentation links belong to their respective maintainers. You are free to customize your own fork and manage content through the Admin Studio.
+          TrailMap educational roadmaps, checklists, and project specs are provided for personal and team learning. External documentation links belong to their respective maintainers. You are free to customize your own custom trails and share public skill profiles.
         </p>
       </div>
     </div>
@@ -285,7 +285,7 @@ export function PrivacyPage() {
         <Shield className="h-8 w-8 text-emerald-500" />
         <h1 className="text-3xl font-extrabold font-casual">Privacy Notice</h1>
         <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          TrailMap is local-first by default: your roadmap progress, topic notes, XP, and any optional GitHub Personal Access Token entered in Admin stay strictly inside your browser storage (`localStorage`) and are never sent to third-party tracking servers.
+          TrailMap is local-first by default: your roadmap progress, topic notes, and XP save locally inside your browser storage (`localStorage`) and sync securely to Firebase only when you choose to sign in.
         </p>
       </div>
     </div>

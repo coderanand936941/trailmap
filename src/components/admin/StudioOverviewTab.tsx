@@ -21,13 +21,17 @@ import {
 import { useCatalog } from '../../store/useCatalogStore';
 import { useToast } from '../layout/ToastProvider';
 import { getTopicOverrides } from '../../utils/useKnowledgePack';
+import { MAIN_SITE_URL } from '../../config/siteUrls';
 import type { Roadmap, VideoSlot } from '../../types/trailmap';
 
 export function StudioOverviewTab({
   onJumpTab,
+  externalMainUrl,
 }: {
   onJumpTab: (tab: 'overview' | 'videos' | 'topics' | 'roadmaps' | 'content' | 'pages' | 'sync') => void;
+  externalMainUrl?: string;
 }) {
+  const mainOrigin = externalMainUrl || MAIN_SITE_URL;
   const { catalog, hasLocalOverrides, firestoreSynced, upsertVideoSlot, updateSettings } = useCatalog();
   const { pushToast } = useToast();
   const [auditQuery, setAuditQuery] = useState('');
@@ -272,36 +276,44 @@ export function StudioOverviewTab({
           </div>
 
           <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-            <div className="font-bold text-slate-500 mb-2">Launch New Learner Systems</div>
+            <div className="font-bold text-slate-500 mb-2">Launch Main Website Tools (New Tab)</div>
             <div className="grid grid-cols-2 gap-2">
-              <Link
-                to="/playground"
+              <a
+                href={`${mainOrigin}/playground`}
+                target="_blank"
+                rel="noreferrer"
                 className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 font-bold hover:border-blue-500"
               >
                 <span className="inline-flex items-center gap-1.5"><Code2 className="h-3.5 w-3.5 text-cyan-500" /> Playground</span>
                 <ExternalLink className="h-3 w-3 text-slate-400" />
-              </Link>
-              <Link
-                to="/skill-gap"
+              </a>
+              <a
+                href={`${mainOrigin}/skill-gap`}
+                target="_blank"
+                rel="noreferrer"
                 className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 font-bold hover:border-blue-500"
               >
-                <span className="inline-flex items-center gap-1.5"><Target className="h-3.5 w-3.5 text-emerald-500" /> Skill-Gap AI-Free</span>
+                <span className="inline-flex items-center gap-1.5"><Target className="h-3.5 w-3.5 text-emerald-500" /> Skill-Gap Check</span>
                 <ExternalLink className="h-3 w-3 text-slate-400" />
-              </Link>
-              <Link
-                to="/drill"
+              </a>
+              <a
+                href={`${mainOrigin}/drill`}
+                target="_blank"
+                rel="noreferrer"
                 className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 font-bold hover:border-blue-500"
               >
                 <span className="inline-flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-indigo-500" /> Daily Drill</span>
                 <ExternalLink className="h-3 w-3 text-slate-400" />
-              </Link>
-              <Link
-                to="/vault"
+              </a>
+              <a
+                href={`${mainOrigin}/vault`}
+                target="_blank"
+                rel="noreferrer"
                 className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 font-bold hover:border-blue-500"
               >
                 <span className="inline-flex items-center gap-1.5"><BookmarkCheck className="h-3.5 w-3.5 text-amber-500" /> Study Vault</span>
                 <ExternalLink className="h-3 w-3 text-slate-400" />
-              </Link>
+              </a>
             </div>
           </div>
         </div>
@@ -343,9 +355,14 @@ export function StudioOverviewTab({
               {auditRows.slice(0, 40).map(({ rm, videoSlots, overrides }) => (
                 <tr key={rm.slug} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                   <td className="px-4 py-2.5 font-bold">
-                    <Link to={`/r/${rm.slug}`} className="hover:text-blue-600">
-                      {rm.title}
-                    </Link>
+                    <a
+                      href={`${mainOrigin}/r/${rm.slug}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:text-blue-600 inline-flex items-center gap-1"
+                    >
+                      {rm.title} <ExternalLink className="h-3 w-3 opacity-50" />
+                    </a>
                     <div className="text-[10px] font-mono-code text-slate-400">/{rm.slug}</div>
                   </td>
                   <td className="px-4 py-2.5 uppercase font-mono-code text-[10px] text-slate-500">{rm.kind}</td>

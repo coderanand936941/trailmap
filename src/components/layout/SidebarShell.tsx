@@ -15,7 +15,6 @@ import {
   Timer,
   Sun,
   Moon,
-  SlidersHorizontal,
   UserCircle2,
   LogOut,
   ChevronDown,
@@ -219,18 +218,6 @@ export function SidebarShell({
               {rank.titleEn} · {rank.titleHi}
             </div>
           </Link>
-
-          <Link
-            to="/admin"
-            className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-bold transition ${
-              isActive('/admin')
-                ? 'bg-yellow-300 text-slate-950'
-                : 'bg-blue-600/90 hover:bg-blue-500 text-white'
-            }`}
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            Admin Studio & Scripts
-          </Link>
         </div>
 
         {/* More / Footer Links inside sidebar (matches roadmap.sh sidebar!) */}
@@ -361,12 +348,6 @@ export function SidebarShell({
           >
             <Search className="h-4 w-4" />
           </button>
-          <Link
-            to="/admin"
-            className="px-2.5 py-1.5 rounded-lg bg-blue-600 text-xs font-bold text-white"
-          >
-            Admin
-          </Link>
           {user ? (
             <Link to="/dashboard" className="px-2.5 py-1.5 rounded-lg bg-purple-600 text-xs font-bold text-white">
               Dashboard

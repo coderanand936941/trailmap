@@ -13,6 +13,7 @@ import type {
   VideoSlot,
 } from '../types/trailmap';
 import { INITIAL_CMS_CATALOG } from '../data/seedCatalog';
+import { getTopicOverrides, setCloudTopicOverrides } from '../utils/useKnowledgePack';
 
 const CMS_STORAGE_KEY = 'trailmap_cms_override_v1';
 const CMS_CHANNEL_NAME = 'trailmap-cms-sync';
@@ -105,6 +106,28 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
     );
     return () => unsub();
   }, [hasLocalOverrides]);
+
+  // Subscribe to Firestore topic_overrides so edits made in standalone Admin portal reflect live on Main site
+  useEffect(() => {
+    const unsub = onSnapshot(
+      doc(db, COLLECTIONS.CMS_CATALOG, 'topic_overrides'),
+      (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data() as { payload?: string };
+        if (typeof data?.payload === 'string' && data.payload.trim()) {
+          try {
+            setCloudTopicOverrides(JSON.parse(data.payload));
+          } catch {
+            // ignore malformed payload
+          }
+        }
+      },
+      () => {
+        // Offline or unseeded: keep bundled packs cleanly
+      }
+    );
+    return () => unsub();
+  }, []);
 
   // Also check static cms-seed.json if neither local override nor Firestore override applied
   useEffect(() => {
@@ -400,6 +423,16 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
       type: 'chunked-manifest',
       totalChunks: chunks.length,
     });
+    const overrides = getTopicOverrides();
+    const serializedOverrides = JSON.stringify(overrides);
+    if (serializedOverrides.length <= 880_000) {
+      await setDoc(doc(db, COLLECTIONS.CMS_CATALOG, 'topic_overrides'), {
+        id: 'topic_overrides',
+        type: 'topic-overrides',
+        updatedAt: now,
+        payload: serializedOverrides,
+      });
+    }
     setFirestoreSynced(true);
   }, [catalog]);
 

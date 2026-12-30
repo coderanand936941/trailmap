@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -59,6 +59,73 @@ function saveBookmark(bookId: string, chapterIdx: number) {
   } catch {
     // ignore storage quota errors
   }
+}
+
+function renderBookInline(text: string, theme: 'paper' | 'white' | 'night') {
+  const codeCls =
+    theme === 'night'
+      ? 'px-1.5 py-0.5 mx-0.5 rounded bg-slate-800 text-yellow-300 font-mono-code text-[0.88em]'
+      : 'px-1.5 py-0.5 mx-0.5 rounded bg-stone-200/80 text-stone-900 font-mono-code text-[0.88em]';
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return parts.map((tok, i) => {
+    if (tok.startsWith('**') && tok.endsWith('**')) {
+      return (
+        <strong key={i} className="font-extrabold">
+          {tok.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (tok.startsWith('`') && tok.endsWith('`')) {
+      return (
+        <code key={i} className={codeCls}>
+          {tok.slice(1, -1)}
+        </code>
+      );
+    }
+    return <React.Fragment key={i}>{tok}</React.Fragment>;
+  });
+}
+
+function BookProse({
+  text,
+  theme,
+  dropCap = false,
+  fontClass,
+}: {
+  text: string;
+  theme: 'paper' | 'white' | 'night';
+  dropCap?: boolean;
+  fontClass: string;
+}) {
+  const blocks = String(text || '')
+    .split(/\n{2,}/)
+    .map((b) => b.trim())
+    .filter(Boolean);
+  return (
+    <div className={`space-y-3.5 font-serif-book ${fontClass}`}>
+      {blocks.map((block, idx) => {
+        if (block.startsWith('### ')) {
+          return (
+            <h3 key={idx} className="text-base sm:text-lg font-sans font-extrabold pt-2">
+              {block.slice(4)}
+            </h3>
+          );
+        }
+        return (
+          <p
+            key={idx}
+            className={
+              dropCap && idx === 0
+                ? 'first-letter:text-4xl first-letter:font-extrabold first-letter:mr-1.5 first-letter:float-left first-letter:leading-none'
+                : ''
+            }
+          >
+            {renderBookInline(block, theme)}
+          </p>
+        );
+      })}
+    </div>
+  );
 }
 
 const COVER_GRADIENTS: Record<EbookCatalogEntry['coverTheme'], string> = {
@@ -404,6 +471,13 @@ export function EbooksPage() {
       ? 'bg-white border-slate-200 text-slate-900'
       : 'bg-slate-900 border-slate-800 text-slate-100';
 
+  const hindiBlockCls =
+    paperTheme === 'night'
+      ? 'bg-amber-950/35 border-l-4 border-amber-400 text-amber-100 rounded-r-xl p-4'
+      : 'bg-amber-100/55 border-l-4 border-amber-700 text-stone-900 rounded-r-xl p-4';
+
+  const hindiHeadingCls = paperTheme === 'night' ? 'text-amber-300' : 'text-amber-900';
+
   const fontClass =
     fontSize === 'sm' ? 'text-sm leading-relaxed' : fontSize === 'lg' ? 'text-lg leading-loose' : 'text-base leading-relaxed';
 
@@ -745,7 +819,7 @@ export function EbooksPage() {
 
                 {/* Chapter Title Block */}
                 <header className="space-y-2">
-                  <div className="text-xs font-mono-code font-extrabold uppercase tracking-widest text-blue-600 dark:text-yellow-300">
+                  <div className={`text-xs font-mono-code font-extrabold uppercase tracking-widest ${paperTheme === 'night' ? 'text-yellow-300' : 'text-blue-700'}`}>
                     Chapter {String(activeChapter.index).padStart(2, '0')} · {activeChapter.sourceTrack} · {activeChapter.difficulty}
                   </div>
                   {showEn && (
@@ -754,36 +828,35 @@ export function EbooksPage() {
                     </h1>
                   )}
                   {showHi && (
-                    <p className="text-lg sm:text-xl font-bold text-amber-700 dark:text-amber-300">
+                    <p className={`text-lg sm:text-xl font-bold ${hindiHeadingCls}`}>
                       {activeChapter.titleHi}
                     </p>
                   )}
                 </header>
 
                 {/* Section 1: Detailed Introduction with Book Drop-Cap */}
-                <section className={`space-y-3 font-serif-book ${fontClass}`}>
-                  {showEn && (
-                    <p className="first-letter:text-4xl first-letter:font-extrabold first-letter:mr-1.5 first-letter:float-left first-letter:leading-none whitespace-pre-line">
-                      {activeChapter.introEn}
-                    </p>
-                  )}
+                <section className="space-y-4">
+                  {showEn && <BookProse text={activeChapter.introEn} theme={paperTheme} dropCap fontClass={fontClass} />}
                   {showHi && (
-                    <p className="whitespace-pre-line pt-2 border-t border-current/10 text-amber-900 dark:text-amber-200/95">
-                      {activeChapter.introHi}
-                    </p>
+                    <div className={hindiBlockCls}>
+                      <div className={`text-[10px] font-sans font-extrabold uppercase tracking-wider mb-1.5 ${hindiHeadingCls}`}>
+                        हिंदी परिचय
+                      </div>
+                      <BookProse text={activeChapter.introHi} theme={paperTheme} fontClass={fontClass} />
+                    </div>
                   )}
                 </section>
 
                 {/* Section 2: Core Mechanics */}
-                <section className={`space-y-3 pt-2 ${fontClass}`}>
+                <section className="space-y-4 pt-2">
                   <h2 className="text-lg sm:text-xl font-extrabold border-l-4 border-yellow-400 pl-3 font-sans">
                     Core Architecture & Mechanics / यह कैसे काम करता है
                   </h2>
-                  {showEn && <p className="font-serif-book whitespace-pre-line">{activeChapter.howItWorksEn}</p>}
+                  {showEn && <BookProse text={activeChapter.howItWorksEn} theme={paperTheme} fontClass={fontClass} />}
                   {showHi && (
-                    <p className="font-serif-book whitespace-pre-line text-amber-800 dark:text-amber-200">
-                      {activeChapter.howItWorksHi}
-                    </p>
+                    <div className={hindiBlockCls}>
+                      <BookProse text={activeChapter.howItWorksHi} theme={paperTheme} fontClass={fontClass} />
+                    </div>
                   )}
                 </section>
 
@@ -795,16 +868,18 @@ export function EbooksPage() {
                   {showEn && (
                     <ol className="list-decimal list-inside space-y-2 font-serif-book">
                       {activeChapter.stepsEn.map((s, i) => (
-                        <li key={i}>{s}</li>
+                        <li key={i}>{renderBookInline(s, paperTheme)}</li>
                       ))}
                     </ol>
                   )}
                   {showHi && (
-                    <ol className="list-decimal list-inside space-y-2 font-serif-book text-amber-800 dark:text-amber-200 pt-2">
-                      {activeChapter.stepsHi.map((s, i) => (
-                        <li key={i}>{s}</li>
-                      ))}
-                    </ol>
+                    <div className={hindiBlockCls}>
+                      <ol className="list-decimal list-inside space-y-2 font-serif-book">
+                        {activeChapter.stepsHi.map((s, i) => (
+                          <li key={i}>{renderBookInline(s, paperTheme)}</li>
+                        ))}
+                      </ol>
+                    </div>
                   )}
                 </section>
 
@@ -856,24 +931,24 @@ export function EbooksPage() {
 
                 {/* Section 5: Use Cases & Pitfalls */}
                 <section className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
-                  <div className="rounded-xl border border-emerald-400/50 bg-emerald-500/10 p-4 space-y-2">
-                    <div className="font-extrabold uppercase text-emerald-700 dark:text-emerald-300 text-xs">
+                  <div className="rounded-xl border border-emerald-600/30 bg-emerald-500/10 p-4 space-y-2">
+                    <div className={`font-extrabold uppercase text-xs ${paperTheme === 'night' ? 'text-emerald-300' : 'text-emerald-800'}`}>
                       Real-World Use Cases
                     </div>
                     <ul className="list-disc list-inside space-y-1">
                       {(showEn ? activeChapter.useCasesEn : activeChapter.useCasesHi).map((u, i) => (
-                        <li key={i}>{u}</li>
+                        <li key={i}>{renderBookInline(u, paperTheme)}</li>
                       ))}
                     </ul>
                   </div>
 
-                  <div className="rounded-xl border border-rose-400/50 bg-rose-500/10 p-4 space-y-2">
-                    <div className="font-extrabold uppercase text-rose-700 dark:text-rose-300 text-xs">
+                  <div className="rounded-xl border border-rose-600/30 bg-rose-500/10 p-4 space-y-2">
+                    <div className={`font-extrabold uppercase text-xs ${paperTheme === 'night' ? 'text-rose-300' : 'text-rose-800'}`}>
                       Pitfalls to Avoid
                     </div>
                     <ul className="list-disc list-inside space-y-1">
                       {(showEn ? activeChapter.pitfallsEn : activeChapter.pitfallsHi).map((p, i) => (
-                        <li key={i}>{p}</li>
+                        <li key={i}>{renderBookInline(p, paperTheme)}</li>
                       ))}
                     </ul>
                   </div>
@@ -894,8 +969,8 @@ export function EbooksPage() {
                           <tr key={rIdx}>
                             <td className="px-4 py-2.5 font-mono-code font-bold">{row.commandOrConcept}</td>
                             <td className="px-4 py-2.5">
-                              {showEn && <div>{row.meaningEn}</div>}
-                              {showHi && <div className="text-amber-700 dark:text-amber-300 text-xs mt-0.5">{row.meaningHi}</div>}
+                              {showEn && <div>{renderBookInline(row.meaningEn, paperTheme)}</div>}
+                              {showHi && <div className={`text-xs mt-0.5 ${hindiHeadingCls}`}>{renderBookInline(row.meaningHi, paperTheme)}</div>}
                             </td>
                           </tr>
                         ))}
@@ -905,12 +980,12 @@ export function EbooksPage() {
                 )}
 
                 {/* Section 7: Hands-On Exercise + Interview Questions */}
-                <section className="rounded-2xl border-2 border-slate-900 dark:border-yellow-300/60 bg-amber-400/15 p-5 space-y-2 text-xs sm:text-sm">
+                <section className={`rounded-2xl border-2 p-5 space-y-2 text-xs sm:text-sm ${paperTheme === 'night' ? 'border-yellow-300/60 bg-amber-400/15' : 'border-stone-900 bg-amber-100/70'}`}>
                   <div className="font-extrabold uppercase tracking-wider text-xs flex items-center gap-1.5">
-                    <FileText className="h-4 w-4 text-blue-600 dark:text-yellow-300" /> End-of-Chapter Lab Exercise
+                    <FileText className={`h-4 w-4 ${paperTheme === 'night' ? 'text-yellow-300' : 'text-blue-700'}`} /> End-of-Chapter Lab Exercise
                   </div>
-                  {showEn && <p className="font-medium">{activeChapter.challengeEn}</p>}
-                  {showHi && <p className="text-amber-800 dark:text-amber-200">{activeChapter.challengeHi}</p>}
+                  {showEn && <p className="font-medium">{renderBookInline(activeChapter.challengeEn, paperTheme)}</p>}
+                  {showHi && <p className={hindiHeadingCls}>{renderBookInline(activeChapter.challengeHi, paperTheme)}</p>}
                 </section>
 
                 {activeChapter.qa.length > 0 && (
@@ -930,9 +1005,9 @@ export function EbooksPage() {
                             <span className="text-xs opacity-60 shrink-0">{open ? 'Hide' : 'Show'}</span>
                           </button>
                           {open && (
-                            <div className="px-3.5 pb-3.5 pt-2 border-t border-current/10 space-y-1 opacity-90">
-                              {showEn && <p>{item.aEn}</p>}
-                              {showHi && <p className="text-amber-700 dark:text-amber-300">{item.aHi}</p>}
+                            <div className="px-3.5 pb-3.5 pt-2 border-t border-current/10 space-y-1 opacity-95">
+                              {showEn && <p>{renderBookInline(item.aEn, paperTheme)}</p>}
+                              {showHi && <p className={hindiHeadingCls}>{renderBookInline(item.aHi, paperTheme)}</p>}
                             </div>
                           )}
                         </div>

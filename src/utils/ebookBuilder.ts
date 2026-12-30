@@ -80,11 +80,11 @@ export const OMNIBUS_VOLUMES: EbookCatalogEntry[] = [
     subtitle: 'HTML, CSS, JavaScript, React, Frontend, Backend, Databases, System Design, DevOps & AI Engineering in One Desk Reference.',
     category: 'omnibus',
     coverTheme: 'navy',
-    badge: 'Flagship Omnibus · 380+ Pages',
+    badge: 'Flagship Omnibus · ~370 Pages',
     edition: '2026 Master Edition · Vol. 0',
     roadmapSlugs: ['html', 'css', 'javascript', 'react', 'frontend', 'backend', 'system-design', 'devops', 'ai-engineer'],
-    estimatedPages: 388,
-    estimatedChapters: 185,
+    estimatedPages: 370,
+    estimatedChapters: 159,
   },
   {
     id: 'vol-frontend-bible',
@@ -94,11 +94,11 @@ export const OMNIBUS_VOLUMES: EbookCatalogEntry[] = [
     subtitle: 'Deep mastery from Semantic HTML & Flexbox/Grid to TypeScript, React State, Next.js SSR, Accessibility & Core Web Vitals.',
     category: 'frontend',
     coverTheme: 'coral',
-    badge: 'Omnibus Vol. I · 320+ Pages',
+    badge: 'Omnibus Vol. I · ~330 Pages',
     edition: '2026 Studio Edition · Vol. I',
     roadmapSlugs: ['html', 'css', 'tailwind', 'javascript', 'typescript', 'react', 'nextjs', 'frontend', 'frontend-performance', 'ux-design'],
     estimatedPages: 332,
-    estimatedChapters: 142,
+    estimatedChapters: 138,
   },
   {
     id: 'vol-backend-cloud-manual',
@@ -108,11 +108,11 @@ export const OMNIBUS_VOLUMES: EbookCatalogEntry[] = [
     subtitle: 'Server engineering, PostgreSQL indexing, Redis caching, JWT/OAuth security, Docker, Kubernetes & distributed system design.',
     category: 'backend',
     coverTheme: 'emerald',
-    badge: 'Omnibus Vol. II · 340+ Pages',
+    badge: 'Omnibus Vol. II · ~345 Pages',
     edition: '2026 Production Edition · Vol. II',
     roadmapSlugs: ['nodejs', 'python', 'sql', 'postgresql', 'rest-api', 'api-security', 'backend', 'fullstack', 'system-design', 'docker', 'kubernetes', 'devops'],
     estimatedPages: 346,
-    estimatedChapters: 158,
+    estimatedChapters: 148,
   },
   {
     id: 'vol-ai-agents-guide',
@@ -122,11 +122,11 @@ export const OMNIBUS_VOLUMES: EbookCatalogEntry[] = [
     subtitle: 'Transformers, Structured Outputs, RAG Vector Pipelines, Tool Calling, OpenAI Codex, Claude Code, Evaluation & AI Safety.',
     category: 'ai',
     coverTheme: 'violet',
-    badge: 'Omnibus Vol. III · 360+ Pages',
+    badge: 'Omnibus Vol. III · ~380 Pages',
     edition: '2026 Frontier Edition · Vol. III',
     roadmapSlugs: ['prompt-engineering', 'ai-engineer', 'ai-agents', 'codex', 'claude-code', 'inference-engineering', 'ai-red-teaming'],
-    estimatedPages: 364,
-    estimatedChapters: 175,
+    estimatedPages: 380,
+    estimatedChapters: 170,
   },
 ];
 
@@ -278,8 +278,8 @@ export async function assembleEbook(
   const pushChapter = (raw: Omit<AssembledChapter, 'index' | 'startPage' | 'pageSpan'>) => {
     const words = estimateWords(raw);
     totalWords += words;
-    // Structured technical textbook formatting averages ~290 words per page alongside code blocks & cheatsheet tables
-    const pageSpan = Math.max(2, Math.ceil(words / 290));
+    // Structured A4 bilingual textbook layout averages ~520 words per print spread across prose, tables & listings
+    const pageSpan = Math.max(2, Math.ceil(words / 520));
     chapters.push({
       ...raw,
       index: chapters.length + 1,
@@ -347,8 +347,13 @@ export async function assembleEbook(
     }
   }
 
-  // Part B: Assemble every Roadmap & Topic Deep Dive (capped cleanly around ~210 chapters on massive omnibus if needed so every single volume lands smoothly cleanly around ~300–400 pages!)
-  const maxPerRoadmap = entry.id === 'vol-complete-compendium' ? 35 : 999;
+  // Part B: Cap massive multi-track omnibuses cleanly so every volume targets 300-400 structured pages
+  const maxPerRoadmap =
+    entry.id === 'vol-complete-compendium'
+      ? 35
+      : entry.id === 'vol-ai-agents-guide'
+      ? 38
+      : 999;
 
   for (const slug of slugs) {
     const rm = allRoadmaps.find((r) => r.slug === slug);
@@ -546,6 +551,25 @@ function escHtml(str: string): string {
     .replace(/"/g, '&quot;');
 }
 
+function formatProseHtml(str: string, cls = ''): string {
+  const paras = String(str || '').split(/\n{2,}/);
+  return paras
+    .map((p) => {
+      const t = p.trim();
+      if (!t) return '';
+      if (t.startsWith('### ')) {
+        return `<h4${cls ? ` class="${cls}"` : ''}>${escHtml(t.slice(4))}</h4>`;
+      }
+      const inline = escHtml(t)
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\n/g, '<br>');
+      return `<p${cls ? ` class="${cls}"` : ''}>${inline}</p>`;
+    })
+    .filter(Boolean)
+    .join('');
+}
+
 export function generateStandaloneBookHtml(
   book: AssembledEbook,
   lang: 'en' | 'hi' | 'both',
@@ -601,13 +625,13 @@ export function generateStandaloneBookHtml(
         ${showEn ? `<h2>${escHtml(ch.title)}</h2>` : ''}
         ${showHi ? `<h3 class="hi-title">${escHtml(ch.titleHi)}</h3>` : ''}
         <div class="prose">
-          ${showEn ? `<p>${escHtml(ch.introEn).replace(/\n+/g, '</p><p>')}</p>` : ''}
-          ${showHi ? `<p class="hi">${escHtml(ch.introHi).replace(/\n+/g, '</p><p class="hi">')}</p>` : ''}
+          ${showEn ? formatProseHtml(ch.introEn) : ''}
+          ${showHi ? formatProseHtml(ch.introHi, 'hi') : ''}
         </div>
         <h4>Core Architecture & How It Works</h4>
         <div class="prose">
-          ${showEn ? `<p>${escHtml(ch.howItWorksEn).replace(/\n+/g, '</p><p>')}</p>` : ''}
-          ${showHi ? `<p class="hi">${escHtml(ch.howItWorksHi).replace(/\n+/g, '</p><p class="hi">')}</p>` : ''}
+          ${showEn ? formatProseHtml(ch.howItWorksEn) : ''}
+          ${showHi ? formatProseHtml(ch.howItWorksHi, 'hi') : ''}
         </div>
         <h4>Step-by-Step Practical Implementation</h4>
         ${showEn ? `<ol>${ch.stepsEn.map((s) => `<li>${escHtml(s)}</li>`).join('')}</ol>` : ''}

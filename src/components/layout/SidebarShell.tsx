@@ -28,12 +28,15 @@ import {
   Github,
   Flame,
   Sparkles,
+  BookmarkCheck,
+  Zap,
 } from 'lucide-react';
 import { useCatalog } from '../../store/useCatalogStore';
 import { useLearner } from '../../store/useLearnerStore';
 import { useAuth } from '../../store/useAuthStore';
 import { useToast } from './ToastProvider';
 import { LangSwitcher } from '../common/LangSwitcher';
+import { getLearnerRank } from '../../utils/xpLevels';
 
 export function SidebarShell({
   onOpenSearch,
@@ -50,6 +53,7 @@ export function SidebarShell({
   const { pushToast } = useToast();
   const location = useLocation();
   const navigate = useNavigate();
+  const rank = getLearnerRank(learner.xp);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
@@ -84,6 +88,8 @@ export function SidebarShell({
     { label: 'Projects', to: '/projects', icon: FolderGit2 },
     { label: 'Guides', to: '/guides', icon: BookOpen },
     { label: 'Questions', to: '/questions', icon: HelpCircle },
+    { label: 'Daily Drill', to: '/drill', icon: Zap },
+    { label: 'Study Vault', to: '/vault', icon: BookmarkCheck },
     { label: 'Compare', to: '/compare', icon: GitCompare },
     { label: 'Newsletters', to: '/newsletters', icon: Mail },
   ];
@@ -191,12 +197,23 @@ export function SidebarShell({
 
           <Link
             to="/dashboard"
-            className="flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-semibold bg-amber-400/10 border border-amber-400/20 text-amber-300 hover:bg-amber-400/20 transition"
+            className="block px-2.5 py-2 rounded-lg text-xs font-semibold bg-gradient-to-br from-amber-400/15 to-yellow-300/5 border border-amber-400/25 text-amber-300 hover:border-amber-300/50 transition space-y-1.5"
           >
-            <span className="inline-flex items-center gap-1.5">
-              <Flame className="h-3.5 w-3.5" /> {learner.streakDays}d Streak
-            </span>
-            <span className="font-mono-code font-bold">{learner.xp} XP</span>
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5">
+                <Flame className="h-3.5 w-3.5" /> {learner.streakDays}d · Lvl {rank.level}
+              </span>
+              <span className="font-mono-code font-bold">{learner.xp} XP</span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-amber-400 to-yellow-300 transition-all duration-300"
+                style={{ width: `${rank.progressPct}%` }}
+              />
+            </div>
+            <div className="text-[10px] text-amber-200/80 font-medium truncate">
+              {rank.titleEn} · {rank.titleHi}
+            </div>
           </Link>
 
           <Link

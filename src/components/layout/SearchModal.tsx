@@ -103,6 +103,22 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
           to: `/page/${cp.slug}`,
         });
       });
+    items.push(
+      {
+        id: 'feature-drill',
+        title: 'Daily 5-Card Recall Drill',
+        subtitle: 'Active recall flashcards from your roadmaps with instant XP rewards',
+        group: 'Page',
+        to: '/drill',
+      },
+      {
+        id: 'feature-vault',
+        title: 'Study Vault & Personal Notes',
+        subtitle: 'Saved trails, topic notes, rank badge & .md batch export',
+        group: 'Page',
+        to: '/vault',
+      }
+    );
     return items;
   }, [catalog]);
 

@@ -17,6 +17,8 @@ import {
   GraduationCap,
   Video,
   LayoutDashboard,
+  Zap,
+  BookmarkCheck,
 } from 'lucide-react';
 import { useAuth } from '../store/useAuthStore';
 import { COURSES_AND_PACKS } from '../data/coursesData';
@@ -106,6 +108,20 @@ export function HomePage() {
               >
                 <HelpCircle className="h-4 w-4 text-emerald-400" />
                 Quiz Arena
+              </Link>
+              <Link
+                to="/drill"
+                className="inline-flex items-center gap-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 font-bold px-4 py-2.5 text-sm border border-indigo-500/40 transition"
+              >
+                <Zap className="h-4 w-4 text-indigo-300" />
+                Daily 5-Card Drill
+              </Link>
+              <Link
+                to="/vault"
+                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 font-bold px-4 py-2.5 text-sm border border-slate-700 transition"
+              >
+                <BookmarkCheck className="h-4 w-4 text-amber-300" />
+                Study Vault
               </Link>
             </div>
           </div>

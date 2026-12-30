@@ -30,6 +30,7 @@ import { useTopicDeepDive } from '../../utils/useKnowledgePack';
 import { BilingualBlock, exportTopicStudyMarkdown, renderFormattedText, showEn, showHi } from '../../utils/topicMarkdown';
 import { LangSwitcher } from '../common/LangSwitcher';
 import { YouTubeEmbedCard } from '../common/YouTubeEmbedCard';
+import { AudioReaderControl } from '../common/AudioReaderControl';
 
 export function TopicDrawer({
   roadmap,
@@ -227,6 +228,14 @@ export function TopicDrawer({
               <p className="text-sm font-bold text-amber-700 dark:text-amber-300 mt-0.5">
                 {article.title.hi}
               </p>
+            )}
+            {article && (
+              <div className="mt-3">
+                <AudioReaderControl
+                  textEn={`${article.title.en}. ${article.introduction.en} ${article.howItWorks.en}`}
+                  textHi={`${article.title.hi}. ${article.introduction.hi} ${article.howItWorks.hi}`}
+                />
+              </div>
             )}
           </div>
 

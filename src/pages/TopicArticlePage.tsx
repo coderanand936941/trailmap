@@ -24,6 +24,7 @@ import { useToast } from '../components/layout/ToastProvider';
 import { useTopicDeepDive } from '../utils/useKnowledgePack';
 import { LangSwitcher } from '../components/common/LangSwitcher';
 import { YouTubeEmbedCard } from '../components/common/YouTubeEmbedCard';
+import { AudioReaderControl } from '../components/common/AudioReaderControl';
 import { BilingualBlock, exportTopicStudyMarkdown, renderFormattedText, showEn, showHi } from '../utils/topicMarkdown';
 import type { NodeStatus } from '../types/trailmap';
 
@@ -80,6 +81,12 @@ export function TopicArticlePage() {
               <ArrowLeft className="h-4 w-4" /> Back to {roadmap.title} Diagram ({idx + 1}/{roadmap.nodes.length})
             </Link>
             <div className="flex flex-wrap items-center gap-2">
+              {article && (
+                <AudioReaderControl
+                  textEn={`${article.title.en}. ${article.introduction.en} ${article.howItWorks.en}`}
+                  textHi={`${article.title.hi}. ${article.introduction.hi} ${article.howItWorks.hi}`}
+                />
+              )}
               <LangSwitcher />
               {article && (
                 <button

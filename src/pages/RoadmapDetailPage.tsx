@@ -14,6 +14,10 @@ import {
   Sparkles,
   Sliders,
   X,
+  CalendarDays,
+  ArrowRight,
+  Check,
+  BookOpen,
 } from 'lucide-react';
 import { useCatalog } from '../store/useCatalogStore';
 import { useLearner } from '../store/useLearnerStore';
@@ -23,14 +27,14 @@ import { TopicDrawer } from '../components/roadmap/TopicDrawer';
 import { ShareModal } from '../components/roadmap/ShareModal';
 import { RoadmapCheatSheetTab, RoadmapFlashcardsTab, RoadmapProjectsTab } from '../components/roadmap/RoadmapSubViews';
 import { LangSwitcher } from '../components/common/LangSwitcher';
-import { downloadRoadmapSvg } from '../utils/exportHelpers';
+import { downloadRoadmapSvg, downloadTextFile } from '../utils/exportHelpers';
 import { fetchTopicPack } from '../utils/useKnowledgePack';
 import type { RoadmapNode } from '../types/trailmap';
 
 export function RoadmapDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const { catalog } = useCatalog();
-  const { learner, toggleFavorite, toggleSubscribe, setRoadmapPersonalization } = useLearner();
+  const { learner, toggleFavorite, toggleSubscribe, setNodeStatus, setRoadmapPersonalization } = useLearner();
   const { pushToast } = useToast();
 
   const roadmap = catalog.roadmaps.find((r) => r.slug === slug);
@@ -39,6 +43,8 @@ export function RoadmapDetailPage() {
   const [selectedNode, setSelectedNode] = useState<RoadmapNode | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [personalizeOpen, setPersonalizeOpen] = useState(false);
+  const [plannerOpen, setPlannerOpen] = useState(false);
+  const [hoursPerWeek, setHoursPerWeek] = useState(8);
   const [scrolled, setScrolled] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [introOpen, setIntroOpen] = useState(false);
@@ -78,6 +84,13 @@ export function RoadmapDetailPage() {
   const isSub = learner.subscribedRoadmaps.includes(roadmap.slug);
 
   const related = catalog.roadmaps.filter((r) => roadmap.relatedSlugs.includes(r.slug));
+  const remainingNodes = roadmap.nodes.filter(
+    (n) => !n.crossLinkSlug && statuses[n.id] !== 'done' && statuses[n.id] !== 'skipped'
+  );
+  const nextRecommended =
+    remainingNodes.find((n) => n.recommendation === 'recommended') || remainingNodes[0] || null;
+  const remainingHours = remainingNodes.reduce((s, n) => s + (n.estimatedHours || 2), 0);
+  const weeksToFinish = Math.max(1, Math.ceil(remainingHours / Math.max(2, hoursPerWeek)));
 
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 pb-16">
@@ -236,19 +249,27 @@ export function RoadmapDetailPage() {
               })}
             </div>
 
-            <button
-              onClick={() => {
-                const existing = learner.personalizedTracks?.[roadmap.slug];
-                if (existing) {
-                  setLevelInput(existing.level);
-                  setGoalInput(existing.goal);
-                }
-                setPersonalizeOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs font-bold mb-2 hover:bg-slate-100 dark:hover:bg-slate-800"
-            >
-              <Sliders className="h-3.5 w-3.5 text-purple-600" /> Personalize
-            </button>
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <button
+                onClick={() => setPlannerOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50/80 dark:bg-blue-950/40 text-blue-700 dark:text-yellow-300 px-3 py-1.5 text-xs font-bold hover:bg-blue-100"
+              >
+                <CalendarDays className="h-3.5 w-3.5" /> Study Plan ({weeksToFinish}w)
+              </button>
+              <button
+                onClick={() => {
+                  const existing = learner.personalizedTracks?.[roadmap.slug];
+                  if (existing) {
+                    setLevelInput(existing.level);
+                    setGoalInput(existing.goal);
+                  }
+                  setPersonalizeOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                <Sliders className="h-3.5 w-3.5 text-purple-600" /> Personalize
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -270,7 +291,7 @@ export function RoadmapDetailPage() {
                 : 'Trail Mastered!'}
             </span>
             <span className="font-mono-code text-slate-600 dark:text-slate-300">
-              {doneCount} / {roadmap.nodes.length} ({pct}%)
+              {doneCount} / {roadmap.nodes.length} ({pct}%) · {learningCount} Active · ~{remainingHours}h left
             </span>
           </div>
           <button
@@ -280,6 +301,47 @@ export function RoadmapDetailPage() {
             What is {roadmap.title}? <ChevronDown className={`h-3.5 w-3.5 transition ${introOpen ? 'rotate-180' : ''}`} />
           </button>
         </div>
+
+        {/* Up Next Spotlight Card */}
+        {nextRecommended && activeTab === 'roadmap' && (
+          <div className="rounded-2xl border-2 border-slate-900 dark:border-yellow-300/40 bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950 text-white px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-md">
+            <div className="space-y-1 min-w-0">
+              <div className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-yellow-300">
+                <Sparkles className="h-3.5 w-3.5" /> Up Next Recommended · अगला टॉपिक
+                <span className="text-slate-300 font-mono-code lowercase">
+                  (~{nextRecommended.estimatedHours || 2}h)
+                </span>
+              </div>
+              <div className="text-base sm:text-lg font-extrabold font-casual truncate">
+                {nextRecommended.title}
+              </div>
+              <p className="text-xs text-slate-300 line-clamp-1">{nextRecommended.description}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <Link
+                to={`/topic/${roadmap.slug}/${nextRecommended.id}`}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-yellow-300 hover:bg-yellow-200 text-slate-950 px-3.5 py-2 text-xs font-extrabold transition"
+              >
+                <BookOpen className="h-3.5 w-3.5" /> Read 2-Page Guide + Video <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <button
+                onClick={() => setSelectedNode(nextRecommended)}
+                className="rounded-xl border border-slate-600 hover:bg-slate-800 px-3 py-2 text-xs font-bold"
+              >
+                Open Drawer
+              </button>
+              <button
+                onClick={() => {
+                  const xp = setNodeStatus(roadmap.slug, nextRecommended.id, 'done', nextRecommended.title);
+                  pushToast({ title: `"${nextRecommended.title}" Done! +${xp || 25} XP`, tone: 'xp' });
+                }}
+                className="inline-flex items-center gap-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-3 py-2 text-xs font-extrabold"
+              >
+                <Check className="h-3.5 w-3.5" /> Done (+25 XP)
+              </button>
+            </div>
+          </div>
+        )}
 
         {introOpen && (
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -425,6 +487,103 @@ export function RoadmapDetailPage() {
                 className="rounded-xl bg-slate-900 text-yellow-300 px-4 py-2 text-xs font-bold"
               >
                 Apply Personalization
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Weekly Study Planner Modal */}
+      {plannerOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setPlannerOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-label="Weekly Study Planner"
+            className="w-full max-w-lg rounded-2xl border-2 border-slate-900 bg-white dark:bg-slate-900 dark:border-slate-700 p-6 space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-extrabold font-casual flex items-center gap-2">
+                <CalendarDays className="h-5 w-5 text-blue-600" /> {roadmap.title} Weekly Study Plan
+              </h3>
+              <button onClick={() => setPlannerOpen(false)} className="text-slate-400 hover:text-slate-700">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="rounded-xl bg-slate-50 dark:bg-slate-950 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div>
+                <div className="text-slate-500 font-bold">Remaining Scope</div>
+                <div className="text-base font-extrabold mt-0.5">
+                  {remainingNodes.length} topics · ~{remainingHours} hours
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-slate-500 font-bold">Estimated Finish</div>
+                <div className="text-base font-extrabold text-emerald-600 mt-0.5">
+                  ~{weeksToFinish} week{weeksToFinish > 1 ? 's' : ''}
+                </div>
+              </div>
+            </div>
+
+            <div className="text-xs space-y-1.5">
+              <label className="font-bold text-slate-600 dark:text-slate-300">
+                Study Pace ({hoursPerWeek} hrs / week):
+              </label>
+              <div className="flex gap-2">
+                {[5, 8, 12, 20].map((hrs) => (
+                  <button
+                    key={hrs}
+                    type="button"
+                    onClick={() => setHoursPerWeek(hrs)}
+                    className={`flex-1 py-2 rounded-xl border font-bold ${
+                      hoursPerWeek === hrs
+                        ? 'bg-slate-900 text-yellow-300 border-slate-900'
+                        : 'border-slate-200 dark:border-slate-700'
+                    }`}
+                  >
+                    {hrs}h/wk
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="max-h-52 overflow-y-auto space-y-2 text-xs">
+              {Array.from({ length: Math.min(weeksToFinish, 6) }, (_, wk) => {
+                const perWeek = Math.max(1, Math.ceil(remainingNodes.length / weeksToFinish));
+                const slice = remainingNodes.slice(wk * perWeek, (wk + 1) * perWeek);
+                if (!slice.length) return null;
+                return (
+                  <div key={wk} className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1">
+                    <div className="font-extrabold text-blue-600 dark:text-yellow-300">
+                      Week {wk + 1} ({slice.length} topics)
+                    </div>
+                    <div className="text-slate-600 dark:text-slate-300">
+                      {slice.map((n) => n.title).join(' · ')}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                onClick={() => {
+                  const md = [
+                    `# ${roadmap.title} — ${weeksToFinish}-Week Study Plan (${hoursPerWeek}h/wk)`,
+                    `Remaining topics: ${remainingNodes.length} (~${remainingHours}h)`,
+                    '',
+                    ...remainingNodes.map((n, i) => `- [ ] Step ${i + 1}: ${n.title} (~${n.estimatedHours || 2}h)`),
+                  ].join('\n');
+                  downloadTextFile(`${roadmap.slug}-study-plan.md`, md);
+                  pushToast({ title: 'Downloaded Markdown study plan!' });
+                }}
+                className="rounded-xl bg-slate-900 text-yellow-300 px-4 py-2 text-xs font-bold"
+              >
+                Download Plan (.md)
               </button>
             </div>
           </div>

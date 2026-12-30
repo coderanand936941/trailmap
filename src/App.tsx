@@ -40,6 +40,10 @@ const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default:
 const TopicArticlePage = lazy(() =>
   import('./pages/TopicArticlePage').then((m) => ({ default: m.TopicArticlePage }))
 );
+const VaultPage = lazy(() => import('./pages/VaultPage').then((m) => ({ default: m.VaultPage })));
+const DailyDrillPage = lazy(() =>
+  import('./pages/DailyDrillPage').then((m) => ({ default: m.DailyDrillPage }))
+);
 
 const SLUG_ALIASES: Record<string, string> = {
   'full-stack': 'fullstack',
@@ -108,6 +112,22 @@ function AppShell() {
           <Route path="/questions" element={<QuestionsPage />} />
           <Route path="/questions/:slug" element={<QuestionsPage />} />
           <Route path="/compare" element={<ComparePage />} />
+          <Route
+            path="/vault"
+            element={
+              <Suspense fallback={<div className="p-16 text-center text-sm font-bold">Loading Study Vault...</div>}>
+                <VaultPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/drill"
+            element={
+              <Suspense fallback={<div className="p-16 text-center text-sm font-bold">Loading Daily Drill...</div>}>
+                <DailyDrillPage />
+              </Suspense>
+            }
+          />
           <Route path="/profile" element={<ProfilePage />} />
 
           <Route path="/get-started" element={<GetStartedPage />} />

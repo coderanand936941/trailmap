@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, Clock, SkipForward, RotateCcw, ZoomIn, ZoomOut, Maximize2, Sparkles, Search } from 'lucide-react';
+import { Check, Clock, SkipForward, RotateCcw, ZoomIn, ZoomOut, Maximize2, Sparkles, Search, BookOpen, Compass } from 'lucide-react';
 import type { NodeStatus, Roadmap, RoadmapNode } from '../../types/trailmap';
 import { computeRoadmapLayout } from '../../utils/diagramLayout';
 import { useLearner } from '../../store/useLearnerStore';
@@ -24,6 +24,8 @@ export function RoadmapCanvas({
   const { pushToast } = useToast();
   const [zoom, setZoom] = useState(1);
   const [nodeFilter, setNodeFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'remaining' | 'learning' | 'done'>('all');
+  const [hoveredNode, setHoveredNode] = useState<RoadmapNode | null>(null);
   const [contextMenu, setContextMenu] = useState<{
     x: number;
     y: number;
@@ -33,7 +35,7 @@ export function RoadmapCanvas({
   const layout = useMemo(() => computeRoadmapLayout(roadmap.nodes), [roadmap.nodes]);
 
   const handleStatusChange = (node: RoadmapNode, status: NodeStatus) => {
-    const xp = setNodeStatus(roadmap.slug, node.id, status);
+    const xp = setNodeStatus(roadmap.slug, node.id, status, node.title);
     setContextMenu(null);
     if (xp > 0) {
       pushToast({
@@ -43,6 +45,11 @@ export function RoadmapCanvas({
     } else {
       pushToast({ title: `${node.title} updated to ${status}`, tone: 'info' });
     }
+  };
+
+  const scrollToPhase = (yPos: number) => {
+    const el = document.querySelector(`[data-phase-y="${yPos}"]`);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   const badgeFill = (rec?: RoadmapNode['recommendation']) => {
@@ -91,6 +98,51 @@ export function RoadmapCanvas({
               className="pl-8 pr-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-100 w-32 sm:w-36 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
+
+          <div className="hidden md:flex items-center gap-0.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-0.5 text-[11px] font-bold">
+            {(
+              [
+                { id: 'all', label: 'All' },
+                { id: 'remaining', label: 'Todo' },
+                { id: 'learning', label: 'Active' },
+                { id: 'done', label: 'Done' },
+              ] as const
+            ).map((sf) => (
+              <button
+                key={sf.id}
+                onClick={() => setStatusFilter(sf.id)}
+                className={`px-2 py-0.5 rounded-md transition ${
+                  statusFilter === sf.id
+                    ? 'bg-slate-900 text-yellow-300 dark:bg-yellow-300 dark:text-slate-950'
+                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {sf.label}
+              </button>
+            ))}
+          </div>
+
+          {layout.phaseAnnotations.length > 0 && (
+            <div className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[11px] font-bold">
+              <Compass className="h-3.5 w-3.5 text-blue-600" />
+              <select
+                defaultValue=""
+                onChange={(e) => {
+                  if (e.target.value) scrollToPhase(Number(e.target.value));
+                  e.target.value = '';
+                }}
+                className="bg-transparent focus:outline-none text-slate-700 dark:text-slate-200 max-w-[120px]"
+                aria-label="Jump to phase"
+              >
+                <option value="">Jump phase...</option>
+                {layout.phaseAnnotations.map((pa) => (
+                  <option key={pa.id} value={pa.y}>
+                    {pa.text}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {roadmap.hasBeginnerTrack && (
             <button
@@ -238,7 +290,7 @@ export function RoadmapCanvas({
             {layout.phaseAnnotations.map((pa) => {
               const approxW = Math.max(170, pa.text.length * 11 + 26);
               return (
-                <g key={pa.id}>
+                <g key={pa.id} data-phase-y={pa.y}>
                   <rect
                     x={pa.x - approxW / 2}
                     y={pa.y - 16}
@@ -270,8 +322,13 @@ export function RoadmapCanvas({
                 !nodeFilter.trim() ||
                 node.title.toLowerCase().includes(nodeFilter.toLowerCase()) ||
                 node.description.toLowerCase().includes(nodeFilter.toLowerCase());
+              const matchesStatus =
+                statusFilter === 'all' ||
+                (statusFilter === 'done' && status === 'done') ||
+                (statusFilter === 'learning' && status === 'learning') ||
+                (statusFilter === 'remaining' && status !== 'done' && status !== 'skipped');
               const dimmedByBeginner = beginnerOnly && node.beginnerFriendly === false;
-              const nodeOpacity = !matchesSearch ? 0.25 : dimmedByBeginner ? 0.34 : 1;
+              const nodeOpacity = !matchesSearch || !matchesStatus ? 0.2 : dimmedByBeginner ? 0.34 : 1;
 
               const isButton = node.tier === 'button' || Boolean(node.crossLinkSlug);
               let fill = node.tier === 'primary' ? '#fdff00' : '#ffe599';
@@ -304,6 +361,8 @@ export function RoadmapCanvas({
                   data-node-id={node.id}
                   opacity={nodeOpacity}
                   className="cursor-pointer group"
+                  onMouseEnter={() => setHoveredNode(node)}
+                  onMouseLeave={() => setHoveredNode(null)}
                   onClick={(e) => {
                     e.stopPropagation();
                     setContextMenu(null);
@@ -383,6 +442,20 @@ export function RoadmapCanvas({
         </div>
       </div>
 
+      {/* Live Hover Preview Pill */}
+      {hoveredNode && !contextMenu && (
+        <div className="hidden lg:flex items-center justify-between gap-3 px-4 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-950 text-white text-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="px-2 py-0.5 rounded bg-yellow-300 text-slate-950 font-extrabold uppercase text-[10px]">
+              {getNodeStatus(roadmap.slug, hoveredNode.id)}
+            </span>
+            <span className="font-bold truncate">{hoveredNode.title}</span>
+            <span className="text-slate-400 truncate max-w-md">— {hoveredNode.description}</span>
+          </div>
+          <span className="text-yellow-300 font-semibold shrink-0">Click for 2-Page EN/हिंदी Guide + YouTube →</span>
+        </div>
+      )}
+
       {/* Continue Learning Relevant Tracks Footer Box inside Canvas */}
       {roadmap.relatedSlugs.length > 0 && (
         <div className="max-w-xl mx-auto px-4 pb-8 pt-2">
@@ -415,6 +488,16 @@ export function RoadmapCanvas({
           <div className="px-3 py-1.5 border-b border-slate-100 dark:border-slate-800 font-bold text-slate-900 dark:text-slate-100 truncate">
             {contextMenu.node.title}
           </div>
+          <button
+            onClick={() => {
+              const id = contextMenu.node.id;
+              setContextMenu(null);
+              navigate(`/topic/${roadmap.slug}/${id}`);
+            }}
+            className="w-full px-3 py-2 text-left flex items-center gap-2 hover:bg-blue-50 dark:hover:bg-slate-800 text-blue-600 dark:text-yellow-300 font-bold border-b border-slate-100 dark:border-slate-800"
+          >
+            <BookOpen className="h-3.5 w-3.5" /> Open 2-Page Guide (EN/हिंदी)
+          </button>
           <button
             onClick={() => handleStatusChange(contextMenu.node, 'done')}
             className="w-full px-3 py-2 text-left flex items-center gap-2 hover:bg-emerald-50 dark:hover:bg-slate-800 text-emerald-700 dark:text-emerald-400 font-semibold"

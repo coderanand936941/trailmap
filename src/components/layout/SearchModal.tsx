@@ -117,6 +117,20 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
         subtitle: 'Saved trails, topic notes, rank badge & .md batch export',
         group: 'Page',
         to: '/vault',
+      },
+      {
+        id: 'feature-playground',
+        title: 'Live Code Playground (HTML/CSS/JS Sandbox)',
+        subtitle: 'Run Web previews, async patterns & algorithms live in browser',
+        group: 'Page',
+        to: '/playground',
+      },
+      {
+        id: 'feature-skill-gap',
+        title: 'Job Description & Role Skill-Gap Analyzer',
+        subtitle: 'Paste any job posting to match skills & find priority study guides',
+        group: 'Page',
+        to: '/skill-gap',
       }
     );
     return items;

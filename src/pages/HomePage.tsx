@@ -19,6 +19,8 @@ import {
   LayoutDashboard,
   Zap,
   BookmarkCheck,
+  Code2,
+  Target,
 } from 'lucide-react';
 import { useAuth } from '../store/useAuthStore';
 import { COURSES_AND_PACKS } from '../data/coursesData';
@@ -122,6 +124,20 @@ export function HomePage() {
               >
                 <BookmarkCheck className="h-4 w-4 text-amber-300" />
                 Study Vault
+              </Link>
+              <Link
+                to="/playground"
+                className="inline-flex items-center gap-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 font-bold px-4 py-2.5 text-sm border border-cyan-500/40 transition"
+              >
+                <Code2 className="h-4 w-4 text-cyan-300" />
+                Code Playground
+              </Link>
+              <Link
+                to="/skill-gap"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 font-bold px-4 py-2.5 text-sm border border-emerald-500/40 transition"
+              >
+                <Target className="h-4 w-4 text-emerald-300" />
+                Skill-Gap Check
               </Link>
             </div>
           </div>

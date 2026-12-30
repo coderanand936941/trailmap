@@ -30,6 +30,8 @@ import {
   Sparkles,
   BookmarkCheck,
   Zap,
+  Code2,
+  Target,
 } from 'lucide-react';
 import { useCatalog } from '../../store/useCatalogStore';
 import { useLearner } from '../../store/useLearnerStore';
@@ -89,6 +91,8 @@ export function SidebarShell({
     { label: 'Guides', to: '/guides', icon: BookOpen },
     { label: 'Questions', to: '/questions', icon: HelpCircle },
     { label: 'Daily Drill', to: '/drill', icon: Zap },
+    { label: 'Playground', to: '/playground', icon: Code2 },
+    { label: 'Skill Gap', to: '/skill-gap', icon: Target },
     { label: 'Study Vault', to: '/vault', icon: BookmarkCheck },
     { label: 'Compare', to: '/compare', icon: GitCompare },
     { label: 'Newsletters', to: '/newsletters', icon: Mail },

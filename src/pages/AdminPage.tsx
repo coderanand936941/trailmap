@@ -10,8 +10,10 @@ import {
   Lock,
   LayoutDashboard,
   Languages,
+  BarChart3,
 } from 'lucide-react';
 import { useCatalog } from '../store/useCatalogStore';
+import { StudioOverviewTab } from '../components/admin/StudioOverviewTab';
 import { VideoStudioTab } from '../components/admin/VideoStudioTab';
 import { RoadmapsCmsTab } from '../components/admin/RoadmapsCmsTab';
 import { TopicArticlesCmsTab } from '../components/admin/TopicArticlesCmsTab';
@@ -21,7 +23,7 @@ import { SyncDeployTab } from '../components/admin/SyncDeployTab';
 
 export function AdminPage() {
   const { catalog } = useCatalog();
-  const [tab, setTab] = useState<'videos' | 'topics' | 'roadmaps' | 'content' | 'pages' | 'sync'>('videos');
+  const [tab, setTab] = useState<'overview' | 'videos' | 'topics' | 'roadmaps' | 'content' | 'pages' | 'sync'>('overview');
   const [unlocked, setUnlocked] = useState(() => !catalog.settings.requireAdminPasscode);
   const [pinInput, setPinInput] = useState('');
   const [pinErr, setPinErr] = useState('');
@@ -96,6 +98,7 @@ export function AdminPage() {
         {/* Admin Navigation Tabs */}
         <div className="max-w-7xl mx-auto px-4 flex flex-wrap gap-1.5 pb-3">
           {[
+            { id: 'overview' as const, label: 'Command Analytics & Audit', icon: BarChart3 },
             { id: 'videos' as const, label: `Video Studio & Scripts (${catalog.videoSlots.length})`, icon: Video },
             { id: 'topics' as const, label: 'Topic Guides & YouTube (EN/HI)', icon: Languages },
             { id: 'roadmaps' as const, label: `Roadmaps & Nodes (${catalog.roadmaps.length})`, icon: Map },
@@ -123,6 +126,7 @@ export function AdminPage() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 pt-6">
+        {tab === 'overview' && <StudioOverviewTab onJumpTab={setTab} />}
         {tab === 'videos' && <VideoStudioTab />}
         {tab === 'topics' && <TopicArticlesCmsTab />}
         {tab === 'roadmaps' && <RoadmapsCmsTab />}

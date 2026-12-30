@@ -44,6 +44,12 @@ const VaultPage = lazy(() => import('./pages/VaultPage').then((m) => ({ default:
 const DailyDrillPage = lazy(() =>
   import('./pages/DailyDrillPage').then((m) => ({ default: m.DailyDrillPage }))
 );
+const PlaygroundPage = lazy(() =>
+  import('./pages/PlaygroundPage').then((m) => ({ default: m.PlaygroundPage }))
+);
+const SkillGapPage = lazy(() =>
+  import('./pages/SkillGapPage').then((m) => ({ default: m.SkillGapPage }))
+);
 
 const SLUG_ALIASES: Record<string, string> = {
   'full-stack': 'fullstack',
@@ -125,6 +131,22 @@ function AppShell() {
             element={
               <Suspense fallback={<div className="p-16 text-center text-sm font-bold">Loading Daily Drill...</div>}>
                 <DailyDrillPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/playground"
+            element={
+              <Suspense fallback={<div className="p-16 text-center text-sm font-bold">Loading Code Playground...</div>}>
+                <PlaygroundPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/skill-gap"
+            element={
+              <Suspense fallback={<div className="p-16 text-center text-sm font-bold">Loading Skill-Gap Analyzer...</div>}>
+                <SkillGapPage />
               </Suspense>
             }
           />

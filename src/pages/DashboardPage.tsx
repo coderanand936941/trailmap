@@ -17,6 +17,7 @@ import { useCatalog } from '../store/useCatalogStore';
 import { useLearner } from '../store/useLearnerStore';
 import { COURSES_AND_PACKS } from '../data/coursesData';
 import { useToast } from '../components/layout/ToastProvider';
+import { ActivityHeatmap } from '../components/common/ActivityHeatmap';
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -186,6 +187,13 @@ export function DashboardPage() {
                 </div>
               </div>
             </div>
+
+            {/* 12-Week Learning Activity Heatmap & Daily XP Goal */}
+            <ActivityHeatmap
+              activities={learner.activities}
+              pomodoroSessions={learner.pomodoroSessions}
+              dailyXpGoal={50}
+            />
 
             {/* Courses Grid */}
             <div className="space-y-3">

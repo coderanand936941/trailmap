@@ -21,6 +21,7 @@ import {
   Table2,
   HelpCircle,
   CheckCircle2,
+  Play,
 } from 'lucide-react';
 import type { NodeStatus, Roadmap, RoadmapNode } from '../../types/trailmap';
 import { useLearner } from '../../store/useLearnerStore';
@@ -31,6 +32,7 @@ import { BilingualBlock, exportTopicStudyMarkdown, renderFormattedText, showEn, 
 import { LangSwitcher } from '../common/LangSwitcher';
 import { YouTubeEmbedCard } from '../common/YouTubeEmbedCard';
 import { AudioReaderControl } from '../common/AudioReaderControl';
+import { inferPlaygroundMode, savePlaygroundDraft } from '../../utils/playgroundLabs';
 
 export function TopicDrawer({
   roadmap,
@@ -321,12 +323,29 @@ export function TopicDrawer({
                           <span className="font-mono-code font-bold">
                             {showEn(lang) ? article.codeExample.title.en : article.codeExample.title.hi}
                           </span>
-                          <button
-                            onClick={copySnippet}
-                            className="inline-flex items-center gap-1 text-yellow-300 hover:text-yellow-200 font-semibold shrink-0"
-                          >
-                            <Copy className="h-3.5 w-3.5" /> Copy
-                          </button>
+                          <div className="flex items-center gap-3 shrink-0">
+                            <Link
+                              to="/playground"
+                              onClick={() => {
+                                savePlaygroundDraft({
+                                  title: `${node.title} — ${article.codeExample.title.en}`,
+                                  roadmapSlug: roadmap.slug,
+                                  mode: inferPlaygroundMode(article.codeExample.lang, activeSnippet),
+                                  code: activeSnippet,
+                                });
+                                onClose();
+                              }}
+                              className="inline-flex items-center gap-1 text-emerald-300 hover:text-emerald-200 font-bold"
+                            >
+                              <Play className="h-3 w-3" /> Run in Playground
+                            </Link>
+                            <button
+                              onClick={copySnippet}
+                              className="inline-flex items-center gap-1 text-yellow-300 hover:text-yellow-200 font-semibold"
+                            >
+                              <Copy className="h-3.5 w-3.5" /> Copy
+                            </button>
+                          </div>
                         </div>
                         <pre className="p-3.5 text-xs font-mono-code overflow-x-auto leading-relaxed">
                           <code>{activeSnippet}</code>

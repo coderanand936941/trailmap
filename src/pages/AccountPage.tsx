@@ -21,6 +21,7 @@ import { useCatalog } from '../store/useCatalogStore';
 import { useLearner } from '../store/useLearnerStore';
 import { useToast } from '../components/layout/ToastProvider';
 import { downloadProgressCardPng } from '../utils/exportHelpers';
+import { ActivityHeatmap } from '../components/common/ActivityHeatmap';
 import type { CustomPersonalRoadmap } from '../types/trailmap';
 
 type AccountTab =
@@ -205,6 +206,12 @@ export function AccountPage() {
                   </div>
                 ))}
               </div>
+
+              <ActivityHeatmap
+                activities={learner.activities}
+                pomodoroSessions={learner.pomodoroSessions}
+                dailyXpGoal={50}
+              />
 
               <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
                 <h2 className="font-extrabold text-sm">Continue Following</h2>

@@ -17,6 +17,7 @@ import {
   HelpCircle,
   Table2,
   BookOpen,
+  Play,
 } from 'lucide-react';
 import { useCatalog } from '../store/useCatalogStore';
 import { useLearner } from '../store/useLearnerStore';
@@ -25,6 +26,7 @@ import { useTopicDeepDive } from '../utils/useKnowledgePack';
 import { LangSwitcher } from '../components/common/LangSwitcher';
 import { YouTubeEmbedCard } from '../components/common/YouTubeEmbedCard';
 import { AudioReaderControl } from '../components/common/AudioReaderControl';
+import { inferPlaygroundMode, savePlaygroundDraft } from '../utils/playgroundLabs';
 import { BilingualBlock, exportTopicStudyMarkdown, renderFormattedText, showEn, showHi } from '../utils/topicMarkdown';
 import type { NodeStatus } from '../types/trailmap';
 
@@ -214,15 +216,31 @@ export function TopicArticlePage() {
                     <span className="font-mono-code font-bold text-yellow-300">
                       4. {showEn(lang) ? article.codeExample.title.en : article.codeExample.title.hi}
                     </span>
-                    <button
-                      onClick={() => {
-                        navigator.clipboard?.writeText(article.codeExample.code);
-                        pushToast({ title: 'Code copied!' });
-                      }}
-                      className="inline-flex items-center gap-1 text-yellow-300 font-bold"
-                    >
-                      <Copy className="h-3.5 w-3.5" /> Copy
-                    </button>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <Link
+                        to="/playground"
+                        onClick={() =>
+                          savePlaygroundDraft({
+                            title: `${node?.title || 'Topic'} — ${article.codeExample.title.en}`,
+                            roadmapSlug,
+                            mode: inferPlaygroundMode(article.codeExample.lang, article.codeExample.code),
+                            code: article.codeExample.code,
+                          })
+                        }
+                        className="inline-flex items-center gap-1 text-emerald-300 hover:text-emerald-200 font-bold"
+                      >
+                        <Play className="h-3.5 w-3.5" /> Run in Playground
+                      </Link>
+                      <button
+                        onClick={() => {
+                          navigator.clipboard?.writeText(article.codeExample.code);
+                          pushToast({ title: 'Code copied!' });
+                        }}
+                        className="inline-flex items-center gap-1 text-yellow-300 font-bold"
+                      >
+                        <Copy className="h-3.5 w-3.5" /> Copy
+                      </button>
+                    </div>
                   </div>
                   <pre className="p-4 text-xs sm:text-sm font-mono-code overflow-x-auto leading-relaxed">
                     <code>{article.codeExample.code}</code>

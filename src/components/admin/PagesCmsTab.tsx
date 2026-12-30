@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Plus, Trash2, ExternalLink, FilePlus2 } from 'lucide-react';
+import { MAIN_SITE_URL } from '../../config/siteUrls';
 import { useCatalog } from '../../store/useCatalogStore';
 import { useToast } from '../layout/ToastProvider';
 import type { CustomPage, CustomPageBlock } from '../../types/trailmap';
@@ -85,12 +85,14 @@ export function PagesCmsTab() {
             <span className="font-extrabold text-base">Page Builder: /page/{active.slug}</span>
             <div className="flex items-center gap-2">
               {active.published && (
-                <Link
-                  to={`/page/${active.slug}`}
+                <a
+                  href={`${MAIN_SITE_URL}/page/${active.slug}`}
+                  target="_blank"
+                  rel="noreferrer"
                   className="inline-flex items-center gap-1 rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-1.5 font-bold"
                 >
                   View Page <ExternalLink className="h-3.5 w-3.5" />
-                </Link>
+                </a>
               )}
               <button
                 onClick={() => {

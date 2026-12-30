@@ -10,13 +10,13 @@ import {
 import { INITIAL_VIDEO_SLOTS } from './videoScriptsData';
 
 export const INITIAL_CMS_CATALOG: CmsCatalog = {
-  version: 3,
+  version: 4,
   updatedAt: '2026-12-30T00:00:00.000Z',
   settings: {
     brandName: 'TrailMap',
     tagline: 'Casual, interactive developer roadmaps—minus the overwhelm.',
     githubRepoUrl: 'https://github.com/coderanand936941/trailmap',
-    adminPasscode: 'trailmap-admin',
+    adminPasscode: '',
     requireAdminPasscode: false,
     announcementText: 'No AI bloat, 100% free interactive trails — compare roadmaps, run Pomodoro sprints, and quiz yourself!',
     showAnnouncement: true,

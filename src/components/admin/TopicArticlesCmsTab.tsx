@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { BookOpen, Youtube, Plus, Save, ExternalLink } from 'lucide-react';
+import { MAIN_SITE_URL } from '../../config/siteUrls';
 import { useCatalog } from '../../store/useCatalogStore';
 import { useToast } from '../layout/ToastProvider';
 import {
@@ -125,12 +125,14 @@ export function TopicArticlesCmsTab() {
                 <p className="text-xs font-bold text-amber-700 dark:text-amber-300">{draft.title.hi}</p>
               </div>
               <div className="flex items-center gap-2">
-                <Link
-                  to={`/topic/${selectedSlug}/${selectedNodeId}`}
+                <a
+                  href={`${MAIN_SITE_URL}/topic/${selectedSlug}/${selectedNodeId}`}
+                  target="_blank"
+                  rel="noreferrer"
                   className="inline-flex items-center gap-1 rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs font-bold"
                 >
                   Preview Live <ExternalLink className="h-3.5 w-3.5" />
-                </Link>
+                </a>
                 <button
                   onClick={handleSave}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 text-yellow-300 px-4 py-1.5 text-xs font-extrabold"

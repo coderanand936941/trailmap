@@ -1,11 +1,11 @@
 {
-  "version": 3,
+  "version": 4,
   "updatedAt": "2026-12-30T00:00:00.000Z",
   "settings": {
     "brandName": "TrailMap",
     "tagline": "Casual, interactive developer roadmaps—minus the overwhelm.",
     "githubRepoUrl": "https://github.com/coderanand936941/trailmap",
-    "adminPasscode": "trailmap-admin",
+    "adminPasscode": "",
     "requireAdminPasscode": false,
     "announcementText": "No AI bloat, 100% free interactive trails — compare roadmaps, run Pomodoro sprints, and quiz yourself!",
     "showAnnouncement": true
@@ -37712,8 +37712,8 @@
     {
       "id": "chg-1",
       "date": "Dec 2026",
-      "title": "TrailMap 1.0 Launch — Casual Interactive Roadmaps & Admin Studio",
-      "summary": "Launched TrailMap with interactive SVG flowcharts, Study Pomodoro timer, XP streaks, Skill Radar, Side-by-Side Comparator, and full Admin CMS.",
+      "title": "TrailMap 1.0 Launch — Casual Interactive Developer Roadmaps",
+      "summary": "Launched TrailMap with interactive SVG flowcharts, Study Pomodoro timer, XP streaks, Skill Radar, Side-by-Side Comparator, and Project Tracks.",
       "tag": "Feature",
       "link": "/roadmaps"
     },

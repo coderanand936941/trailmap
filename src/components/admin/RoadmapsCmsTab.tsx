@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Plus, Trash2, ExternalLink, Map } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { MAIN_SITE_URL } from '../../config/siteUrls';
 import { useCatalog } from '../../store/useCatalogStore';
 import { useToast } from '../layout/ToastProvider';
 import type { Roadmap, RoadmapKind, RoadmapNode } from '../../types/trailmap';
@@ -130,12 +130,14 @@ export function RoadmapsCmsTab() {
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
             <div className="font-extrabold text-base">Editing: {active.title}</div>
             <div className="flex items-center gap-2">
-              <Link
-                to={active.kind === 'best-practice' ? `/best-practices/${active.slug}` : `/r/${active.slug}`}
+              <a
+                href={`${MAIN_SITE_URL}${active.kind === 'best-practice' ? `/best-practices/${active.slug}` : `/r/${active.slug}`}`}
+                target="_blank"
+                rel="noreferrer"
                 className="inline-flex items-center gap-1 rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs font-bold hover:bg-slate-100"
               >
                 Live View <ExternalLink className="h-3.5 w-3.5" />
-              </Link>
+              </a>
               <button
                 onClick={() => {
                   if (window.confirm(`Delete roadmap "${active.title}"?`)) {

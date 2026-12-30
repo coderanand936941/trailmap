@@ -31,6 +31,7 @@ import {
   Zap,
   Code2,
   Target,
+  BookMarked,
 } from 'lucide-react';
 import { useCatalog } from '../../store/useCatalogStore';
 import { useLearner } from '../../store/useLearnerStore';
@@ -85,6 +86,7 @@ export function SidebarShell({
     ...(user ? [{ label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard }] : []),
     { label: 'Roadmaps', to: '/roadmaps', icon: Map },
     { label: 'Courses', to: '/packs', icon: GraduationCap },
+    { label: 'E-Books', to: '/ebooks', icon: BookMarked },
     { label: 'Videos', to: '/videos', icon: Video },
     { label: 'Projects', to: '/projects', icon: FolderGit2 },
     { label: 'Guides', to: '/guides', icon: BookOpen },
@@ -318,12 +320,12 @@ export function SidebarShell({
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-[#0f172a]">
       {/* Fixed Left Sidebar (Desktop lg+) */}
-      <aside className="hidden lg:block w-56 shrink-0 sticky top-0 h-screen border-r border-slate-800 z-40">
+      <aside className="no-print hidden lg:block w-56 shrink-0 sticky top-0 h-screen border-r border-slate-800 z-40">
         <SidebarBody />
       </aside>
 
       {/* Mobile Top Bar (< lg) */}
-      <header className="lg:hidden sticky top-0 z-40 bg-[#0f172a] text-white border-b border-slate-800 px-3 h-14 flex items-center justify-between gap-2">
+      <header className="no-print lg:hidden sticky top-0 z-40 bg-[#0f172a] text-white border-b border-slate-800 px-3 h-14 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setMobileMenuOpen((o) => !o)}
@@ -370,9 +372,38 @@ export function SidebarShell({
       )}
 
       {/* Main Content Area (Crisp White/Dark Surface wrapped cleanly like roadmap.sh) */}
-      <div className="flex-1 min-w-0 flex flex-col bg-white dark:bg-slate-950 lg:rounded-tl-2xl overflow-x-hidden">
+      <div className="flex-1 min-w-0 flex flex-col bg-white dark:bg-slate-950 lg:rounded-tl-2xl overflow-x-hidden pb-16 lg:pb-0">
         {children}
       </div>
+
+      {/* Thumb-Friendly Mobile Bottom Navigation Bar (< lg) */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0f172a]/95 backdrop-blur border-t border-slate-800 text-slate-300 grid grid-cols-5 h-15 px-1"
+      >
+        {[
+          { label: 'Home', to: '/', icon: Home },
+          { label: 'Trails', to: '/roadmaps', icon: Map },
+          { label: 'E-Books', to: '/ebooks', icon: BookMarked },
+          { label: 'Code', to: '/playground', icon: Code2 },
+          { label: 'Skill Gap', to: '/skill-gap', icon: Target },
+        ].map((item) => {
+          const Icon = item.icon;
+          const active = isActive(item.to);
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition ${
+                active ? 'text-yellow-300' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }

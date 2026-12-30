@@ -21,6 +21,7 @@ import {
   BookmarkCheck,
   Code2,
   Target,
+  BookMarked,
 } from 'lucide-react';
 import { useAuth } from '../store/useAuthStore';
 import { COURSES_AND_PACKS } from '../data/coursesData';
@@ -139,11 +140,18 @@ export function HomePage() {
                 <Target className="h-4 w-4 text-emerald-300" />
                 Skill-Gap Check
               </Link>
+              <Link
+                to="/ebooks"
+                className="inline-flex items-center gap-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 font-bold px-4 py-2.5 text-sm border border-amber-400/40 transition"
+              >
+                <BookMarked className="h-4 w-4 text-amber-300" />
+                E-Books (300p+)
+              </Link>
             </div>
           </div>
 
           {/* Browse Switcher Tabs (matches roadmap.sh Browse tabs) */}
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-2">
+          <div className="mt-10 flex items-center justify-start sm:justify-center gap-2 overflow-x-auto pb-1 no-scrollbar">
             {(
               [
                 { id: 'roadmaps', label: 'Roadmaps', count: roleRoadmaps.length + skillRoadmaps.length },

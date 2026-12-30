@@ -215,13 +215,19 @@ export function CoursesPage() {
                 })}
               </div>
 
-              <div className="rounded-xl bg-yellow-100/70 dark:bg-slate-800 p-3.5 text-xs space-y-1">
+              <div className="rounded-xl bg-yellow-100/70 dark:bg-slate-800 p-3.5 text-xs space-y-2">
                 <div className="font-extrabold flex items-center gap-1.5">
-                  <Award className="h-4 w-4 text-amber-600" /> Certificate Included
+                  <Award className="h-4 w-4 text-amber-600" /> Certificate & Textbook
                 </div>
                 <p className="text-slate-600 dark:text-slate-400">
                   Complete all lessons in this course to earn XP and track mastery.
                 </p>
+                <Link
+                  to={`/ebooks/course-${course.slug}`}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 text-yellow-300 px-3 py-1.5 font-extrabold w-full justify-center"
+                >
+                  <BookOpen className="h-3.5 w-3.5" /> Read Course E-Book →
+                </Link>
               </div>
             </aside>
 
@@ -229,7 +235,7 @@ export function CoursesPage() {
             <div className="lg:col-span-8 space-y-6">
               {activeEntry && (
                 <>
-                  {/* 16:9 Stage */}
+                  {/* 16:9 Stage (tall-safe on narrow mobile viewports) */}
                   <div className="rounded-2xl border-2 border-slate-900 dark:border-slate-700 overflow-hidden bg-slate-950 text-white shadow-lg">
                     {isVideoPublished ? (
                       isYoutube ? (
@@ -238,7 +244,7 @@ export function CoursesPage() {
                         <video src={embedUrl} controls className="w-full aspect-video" />
                       )
                     ) : (
-                      <div className="aspect-video p-6 sm:p-10 flex flex-col justify-between bg-hero-grid">
+                      <div className="min-h-[260px] sm:aspect-video p-5 sm:p-10 flex flex-col justify-between gap-4 bg-hero-grid">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-yellow-300 text-slate-950">
                             Interactive Lesson Deck · {activeEntry.lesson.duration}

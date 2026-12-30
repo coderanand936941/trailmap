@@ -56,6 +56,7 @@ export function Footer() {
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Explore</h3>
             <ul className="space-y-2 text-sm">
               <li><Link to="/roadmaps" className="hover:text-yellow-300 transition">All Roadmaps</Link></li>
+              <li><Link to="/ebooks" className="hover:text-yellow-300 transition">E-Book Library (300p+)</Link></li>
               <li><Link to="/best-practices" className="hover:text-yellow-300 transition">Best Practices</Link></li>
               <li><Link to="/projects" className="hover:text-yellow-300 transition">Project Ideas</Link></li>
               <li><Link to="/guides" className="hover:text-yellow-300 transition">Developer Guides</Link></li>

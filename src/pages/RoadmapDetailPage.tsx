@@ -18,6 +18,7 @@ import {
   ArrowRight,
   Check,
   BookOpen,
+  BookMarked,
 } from 'lucide-react';
 import { useCatalog } from '../store/useCatalogStore';
 import { useLearner } from '../store/useLearnerStore';
@@ -179,6 +180,13 @@ export function RoadmapDetailPage() {
                 <GitCompare className="h-3.5 w-3.5" /> Compare
               </Link>
 
+              <Link
+                to={`/ebooks/track-${roadmap.slug}`}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-indigo-600 text-yellow-300 dark:text-white px-2.5 py-1.5 text-xs font-bold hover:opacity-90"
+              >
+                <BookMarked className="h-3.5 w-3.5" /> E-Book
+              </Link>
+
               <button
                 onClick={() => {
                   downloadRoadmapSvg(roadmap, statuses);
@@ -224,7 +232,7 @@ export function RoadmapDetailPage() {
 
           {/* Underlined Tabs + Personalize Button (matching roadmap.sh) */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-transparent">
-            <div className="flex flex-wrap items-center gap-6">
+            <div className="flex items-center gap-5 overflow-x-auto no-scrollbar whitespace-nowrap max-w-full">
               {[
                 { id: 'roadmap' as const, label: 'Roadmap', icon: Map },
                 { id: 'projects' as const, label: 'Projects', icon: FolderGit2 },

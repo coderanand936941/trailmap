@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, Clock, SkipForward, RotateCcw, ZoomIn, ZoomOut, Maximize2, Sparkles, Search, BookOpen, Compass } from 'lucide-react';
+import { Check, Clock, SkipForward, RotateCcw, ZoomIn, ZoomOut, Maximize2, Sparkles, Search, BookOpen, Compass, LayoutList, Network } from 'lucide-react';
 import type { NodeStatus, Roadmap, RoadmapNode } from '../../types/trailmap';
 import { computeRoadmapLayout } from '../../utils/diagramLayout';
 import { useLearner } from '../../store/useLearnerStore';
@@ -23,6 +23,9 @@ export function RoadmapCanvas({
   const { getNodeStatus, setNodeStatus } = useLearner();
   const { pushToast } = useToast();
   const [zoom, setZoom] = useState(1);
+  const [viewMode, setViewMode] = useState<'diagram' | 'list'>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 640 ? 'list' : 'diagram'
+  );
   const [nodeFilter, setNodeFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'remaining' | 'learning' | 'done'>('all');
   const [hoveredNode, setHoveredNode] = useState<RoadmapNode | null>(null);
@@ -99,7 +102,7 @@ export function RoadmapCanvas({
             />
           </div>
 
-          <div className="hidden md:flex items-center gap-0.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-0.5 text-[11px] font-bold">
+          <div className="flex items-center gap-0.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-0.5 text-[11px] font-bold">
             {(
               [
                 { id: 'all', label: 'All' },
@@ -111,7 +114,7 @@ export function RoadmapCanvas({
               <button
                 key={sf.id}
                 onClick={() => setStatusFilter(sf.id)}
-                className={`px-2 py-0.5 rounded-md transition ${
+                className={`px-2 py-1 rounded-md transition ${
                   statusFilter === sf.id
                     ? 'bg-slate-900 text-yellow-300 dark:bg-yellow-300 dark:text-slate-950'
                     : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
@@ -122,8 +125,33 @@ export function RoadmapCanvas({
             ))}
           </div>
 
-          {layout.phaseAnnotations.length > 0 && (
-            <div className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[11px] font-bold">
+          <div className="inline-flex items-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-0.5 text-[11px] font-bold">
+            <button
+              onClick={() => setViewMode('diagram')}
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-md transition ${
+                viewMode === 'diagram'
+                  ? 'bg-slate-900 text-yellow-300 dark:bg-yellow-300 dark:text-slate-950'
+                  : 'text-slate-500'
+              }`}
+              title="Interactive SVG Flowchart"
+            >
+              <Network className="h-3.5 w-3.5" /> Map
+            </button>
+            <button
+              onClick={() => setViewMode('list')}
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-md transition ${
+                viewMode === 'list'
+                  ? 'bg-slate-900 text-yellow-300 dark:bg-yellow-300 dark:text-slate-950'
+                  : 'text-slate-500'
+              }`}
+              title="Thumb-Friendly Cards List"
+            >
+              <LayoutList className="h-3.5 w-3.5" /> Cards
+            </button>
+          </div>
+
+          {layout.phaseAnnotations.length > 0 && viewMode === 'diagram' && (
+            <div className="inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[11px] font-bold">
               <Compass className="h-3.5 w-3.5 text-blue-600" />
               <select
                 defaultValue=""
@@ -226,8 +254,100 @@ export function RoadmapCanvas({
         </div>
       )}
 
-      {/* Interactive SVG Flowchart Canvas */}
-      <div className="overflow-x-auto py-4 px-2 sm:px-6 bg-white dark:bg-slate-900">
+      {/* Interactive SVG Flowchart Canvas OR Mobile-Friendly Cards View */}
+      {viewMode === 'list' ? (
+        <div className="p-3 sm:p-6 bg-slate-50/70 dark:bg-slate-950 space-y-3">
+          {roadmap.nodes
+            .filter((n) => {
+              if (n.tier === 'button') return false;
+              const matchesSearch =
+                !nodeFilter.trim() ||
+                n.title.toLowerCase().includes(nodeFilter.toLowerCase()) ||
+                n.description.toLowerCase().includes(nodeFilter.toLowerCase());
+              const st = getNodeStatus(roadmap.slug, n.id);
+              const matchesBeginner = !beginnerOnly || Boolean(n.beginnerFriendly);
+              const matchesStatus =
+                statusFilter === 'all' ||
+                (statusFilter === 'done' && st === 'done') ||
+                (statusFilter === 'learning' && st === 'learning') ||
+                (statusFilter === 'remaining' && st !== 'done' && st !== 'skipped');
+              return matchesSearch && matchesBeginner && matchesStatus;
+            })
+            .map((node) => {
+              const status = getNodeStatus(roadmap.slug, node.id);
+              return (
+                <div
+                  key={node.id}
+                  className={`rounded-xl border p-3.5 sm:p-4 bg-white dark:bg-slate-900 transition ${
+                    status === 'done'
+                      ? 'border-emerald-400/70'
+                      : status === 'learning'
+                      ? 'border-amber-400/70'
+                      : 'border-slate-200 dark:border-slate-800'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                        {node.phaseLabel && (
+                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                            {node.phaseLabel}
+                          </span>
+                        )}
+                        <span
+                          className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded ${
+                            status === 'done'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : status === 'learning'
+                              ? 'bg-amber-100 text-amber-800'
+                              : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                          }`}
+                        >
+                          {status}
+                        </span>
+                      </div>
+                      <button
+                        onClick={() => onSelectNode(node)}
+                        className="text-left font-extrabold text-sm sm:text-base hover:text-blue-600 dark:hover:text-yellow-300"
+                      >
+                        {node.title}
+                      </button>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                        {node.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 text-xs">
+                    <button
+                      onClick={() => navigate(`/topic/${roadmap.slug}/${node.id}`)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-slate-900 dark:bg-yellow-300 text-yellow-300 dark:text-slate-950 px-3 py-1.5 font-extrabold"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" /> 2-Page Guide
+                    </button>
+                    <button
+                      onClick={() => onSelectNode(node)}
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 font-bold"
+                    >
+                      Quick Drawer
+                    </button>
+                    <button
+                      onClick={() => handleStatusChange(node, status === 'done' ? 'pending' : 'done')}
+                      className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-bold ml-auto ${
+                        status === 'done'
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-emerald-500 text-slate-950'
+                      }`}
+                    >
+                      <Check className="h-3.5 w-3.5" /> {status === 'done' ? 'Undo' : 'Done'}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+        </div>
+      ) : (
+        <div className="overflow-x-auto py-4 px-2 sm:px-6 bg-white dark:bg-slate-900">
         <div
           className="mx-auto"
           style={{
@@ -441,6 +561,7 @@ export function RoadmapCanvas({
           </svg>
         </div>
       </div>
+      )}
 
       {/* Live Hover Preview Pill */}
       {hoveredNode && !contextMenu && (

@@ -49,6 +49,9 @@ const PlaygroundPage = lazy(() =>
 const SkillGapPage = lazy(() =>
   import('./pages/SkillGapPage').then((m) => ({ default: m.SkillGapPage }))
 );
+const EbooksPage = lazy(() =>
+  import('./pages/EbooksPage').then((m) => ({ default: m.EbooksPage }))
+);
 
 const SLUG_ALIASES: Record<string, string> = {
   'full-stack': 'fullstack',
@@ -146,6 +149,22 @@ function MainAppShell() {
             element={
               <Suspense fallback={<div className="p-16 text-center text-sm font-bold">Loading Skill-Gap Analyzer...</div>}>
                 <SkillGapPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/ebooks"
+            element={
+              <Suspense fallback={<div className="p-16 text-center text-sm font-bold">Loading E-Book Library...</div>}>
+                <EbooksPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/ebooks/:bookId"
+            element={
+              <Suspense fallback={<div className="p-16 text-center text-sm font-bold">Opening E-Book Reader...</div>}>
+                <EbooksPage />
               </Suspense>
             }
           />

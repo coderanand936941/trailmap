@@ -131,6 +131,13 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
         subtitle: 'Paste any job posting to match skills & find priority study guides',
         group: 'Page',
         to: '/skill-gap',
+      },
+      {
+        id: 'feature-ebooks',
+        title: 'TrailMap E-Book Library (300–400 Page Handbooks)',
+        subtitle: 'Full formatted E-Books for HTML, CSS, Frontend, Backend, AI & Courses with PDF Export',
+        group: 'Page',
+        to: '/ebooks',
       }
     );
     return items;

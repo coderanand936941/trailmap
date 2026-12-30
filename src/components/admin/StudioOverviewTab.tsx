@@ -17,6 +17,7 @@ import {
   Zap,
   BookmarkCheck,
   ExternalLink,
+  BookMarked,
 } from 'lucide-react';
 import { useCatalog } from '../../store/useCatalogStore';
 import { useToast } from '../layout/ToastProvider';
@@ -312,6 +313,15 @@ export function StudioOverviewTab({
                 className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 font-bold hover:border-blue-500"
               >
                 <span className="inline-flex items-center gap-1.5"><BookmarkCheck className="h-3.5 w-3.5 text-amber-500" /> Study Vault</span>
+                <ExternalLink className="h-3 w-3 text-slate-400" />
+              </a>
+              <a
+                href={`${mainOrigin}/ebooks`}
+                target="_blank"
+                rel="noreferrer"
+                className="col-span-2 flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 font-bold hover:border-blue-500"
+              >
+                <span className="inline-flex items-center gap-1.5"><BookMarked className="h-3.5 w-3.5 text-amber-600" /> E-Book Library (300–400p Compendiums)</span>
                 <ExternalLink className="h-3 w-3 text-slate-400" />
               </a>
             </div>

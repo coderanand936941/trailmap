@@ -193,6 +193,68 @@ export interface PomodoroSession {
   topicTitle?: string;
 }
 
+export interface CourseLesson {
+  slug: string;
+  title: string;
+  duration: string;
+  summary: string;
+  keyTakeaways: string[];
+  codeSnippet?: string;
+  videoSlotId?: string;
+  free?: boolean;
+}
+
+export interface CourseChapter {
+  slug: string;
+  title: string;
+  lessons: CourseLesson[];
+}
+
+export interface CourseItem {
+  slug: string;
+  title: string;
+  type: 'video-course' | 'lesson-pack';
+  category: string;
+  description: string;
+  author: string;
+  authorRole: string;
+  durationLabel: string;
+  level: 'Beginner' | 'Intermediate' | 'Advanced';
+  isNew?: boolean;
+  whatYouWillLearn: string[];
+  chapters: CourseChapter[];
+  projectsCount?: number;
+}
+
+export interface SkillProfileConfig {
+  publicProfile: boolean;
+  headline: string;
+  github: string;
+  twitter: string;
+  linkedin: string;
+  website: string;
+  availableForHire: boolean;
+}
+
+export interface ActivityEvent {
+  id: string;
+  uid?: string;
+  title: string;
+  type: 'done' | 'learning' | 'quiz' | 'project' | 'course' | 'pomodoro';
+  roadmapSlug?: string;
+  createdAt: string;
+}
+
+export interface CustomPersonalRoadmap {
+  id: string;
+  ownerUid: string;
+  title: string;
+  description: string;
+  visibility: 'private' | 'shared' | 'public';
+  nodes: { id: string; title: string; notes?: string; done?: boolean }[];
+  updatedAt: string;
+}
+
 export interface LearnerState {
   profileName: string;
   profileHandle: string;
@@ -200,6 +262,7 @@ export interface LearnerState {
   theme: 'light' | 'dark';
   xp: number;
   streakDays: number;
+  longestStreak: number;
   lastActiveDate: string;
   favorites: string[];
   subscribedRoadmaps: string[];
@@ -207,5 +270,11 @@ export interface LearnerState {
   notes: Record<string, string>; // `${roadmapSlug}:${nodeId}` -> markdown note
   projectProgress: Record<string, { checkedSteps: number[]; repoUrl?: string; completed?: boolean }>;
   quizScores: Record<string, { bestScore: number; total: number; lastAttempt: string }>;
+  courseProgress: Record<string, string[]>; // courseSlug -> completed lesson slugs
   pomodoroSessions: PomodoroSession[];
+  personalizedTracks: Record<string, { level: string; goal: string }>;
+  skillProfile: SkillProfileConfig;
+  newsletterTopics: string[];
+  onboardingDone: string[];
+  activities: ActivityEvent[];
 }

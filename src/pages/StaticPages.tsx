@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Compass, Users, Rocket, Video, ArrowRight, CheckCircle2, Mail, Megaphone, HelpCircle, Shield, FileText } from 'lucide-react';
+import { Compass, Users, Rocket, ArrowRight, CheckCircle2, Mail, Megaphone, HelpCircle, Shield, FileText } from 'lucide-react';
 import { useCatalog } from '../store/useCatalogStore';
 import { useToast } from '../components/layout/ToastProvider';
 
@@ -121,64 +121,6 @@ export function ChangelogPage() {
             </div>
           ))}
         </div>
-      </div>
-    </div>
-  );
-}
-
-export function PublicVideosPage() {
-  const { catalog } = useCatalog();
-  const published = catalog.videoSlots.filter(
-    (v) => v.status === 'published' && Boolean(v.publishedUrl?.trim())
-  );
-
-  return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-12 px-4">
-      <div className="max-w-6xl mx-auto space-y-6">
-        <div>
-          <h1 className="text-3xl font-extrabold font-casual flex items-center gap-2.5">
-            <Video className="h-7 w-7 text-blue-600" /> Walkthrough Videos
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Original deep-dive walkthroughs published from the creator studio.
-          </p>
-        </div>
-
-        {published.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center space-y-3">
-            <p className="text-sm text-slate-600 dark:text-slate-300">
-              No public videos have been published yet—explore our interactive roadmaps, guides, and quizzes right away!
-            </p>
-            <Link to="/roadmaps" className="inline-block rounded-xl bg-slate-900 text-yellow-300 px-5 py-2 text-xs font-bold">
-              Browse Roadmaps
-            </Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {published.map((vid) => {
-              const url = vid.publishedUrl || '';
-              const isYoutube = url.includes('youtube.com') || url.includes('youtu.be');
-              const embedUrl = isYoutube
-                ? url.replace('watch?v=', 'embed/').replace('youtu.be/', 'www.youtube.com/embed/')
-                : url.startsWith('http')
-                ? url
-                : `${import.meta.env.BASE_URL}${url.replace(/^\/+/, '')}`;
-              return (
-                <div key={vid.id} className="rounded-2xl border-2 border-slate-900 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-900">
-                  {isYoutube ? (
-                    <iframe src={embedUrl} title={vid.title} className="w-full aspect-video" allowFullScreen />
-                  ) : (
-                    <video src={embedUrl} controls className="w-full aspect-video bg-black" />
-                  )}
-                  <div className="p-4">
-                    <span className="text-[11px] font-bold uppercase text-blue-600">{vid.roadmapSlug}</span>
-                    <h2 className="font-extrabold text-base mt-1">{vid.title}</h2>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
       </div>
     </div>
   );

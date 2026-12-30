@@ -14,16 +14,24 @@ import {
   HelpCircle,
   ShieldCheck,
   Award,
+  GraduationCap,
+  Video,
+  LayoutDashboard,
 } from 'lucide-react';
+import { useAuth } from '../store/useAuthStore';
+import { COURSES_AND_PACKS } from '../data/coursesData';
 import { useCatalog } from '../store/useCatalogStore';
 import { useLearner } from '../store/useLearnerStore';
 import { useToast } from '../components/layout/ToastProvider';
 
 export function HomePage() {
+  const { user } = useAuth();
   const { catalog } = useCatalog();
   const { learner, toggleFavorite } = useLearner();
   const { pushToast } = useToast();
-  const [browseTab, setBrowseTab] = useState<'roadmaps' | 'best-practices' | 'projects' | 'quizzes'>('roadmaps');
+  const [browseTab, setBrowseTab] = useState<
+    'roadmaps' | 'courses' | 'videos' | 'best-practices' | 'projects' | 'quizzes'
+  >('roadmaps');
 
   const roleRoadmaps = catalog.roadmaps.filter((r) => r.kind === 'role');
   const skillRoadmaps = catalog.roadmaps.filter((r) => r.kind === 'skill');
@@ -70,12 +78,21 @@ export function HomePage() {
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Link
-                to="/get-started"
-                className="inline-flex items-center gap-2 rounded-xl bg-yellow-300 hover:bg-yellow-200 text-slate-950 font-extrabold px-5 py-2.5 text-sm border-2 border-slate-950 shadow-[3px_3px_0px_0px_#ffffff] transition"
-              >
-                Start Your First Trail <ArrowRight className="h-4 w-4" />
-              </Link>
+              {user ? (
+                <Link
+                  to="/dashboard"
+                  className="inline-flex items-center gap-2 rounded-xl bg-yellow-300 hover:bg-yellow-200 text-slate-950 font-extrabold px-5 py-2.5 text-sm border-2 border-slate-950 shadow-[3px_3px_0px_0px_#ffffff] transition"
+                >
+                  <LayoutDashboard className="h-4 w-4" /> Go to Dashboard
+                </Link>
+              ) : (
+                <Link
+                  to="/signup"
+                  className="inline-flex items-center gap-2 rounded-xl bg-yellow-300 hover:bg-yellow-200 text-slate-950 font-extrabold px-5 py-2.5 text-sm border-2 border-slate-950 shadow-[3px_3px_0px_0px_#ffffff] transition"
+                >
+                  Sign Up Free <ArrowRight className="h-4 w-4" />
+                </Link>
+              )}
               <Link
                 to="/compare"
                 className="inline-flex items-center gap-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold px-4 py-2.5 text-sm border border-slate-700 transition"
@@ -98,9 +115,11 @@ export function HomePage() {
             {(
               [
                 { id: 'roadmaps', label: 'Roadmaps', count: roleRoadmaps.length + skillRoadmaps.length },
+                { id: 'courses', label: 'Courses', count: COURSES_AND_PACKS.length },
+                { id: 'videos', label: 'Videos', count: catalog.videoSlots.length },
                 { id: 'best-practices', label: 'Best Practices', count: bestPracticeRoadmaps.length },
                 { id: 'projects', label: 'Project Ideas', count: catalog.projects.length },
-                { id: 'quizzes', label: 'Interview Quizzes', count: catalog.questionBanks.length },
+                { id: 'quizzes', label: 'Quizzes', count: catalog.questionBanks.length },
               ] as const
             ).map((t) => (
               <button
@@ -240,6 +259,59 @@ export function HomePage() {
                     );
                   })}
                 </div>
+              </div>
+            </div>
+          )}
+
+          {browseTab === 'courses' && (
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {COURSES_AND_PACKS.map((c) => (
+                <Link
+                  key={c.slug}
+                  to={c.type === 'video-course' ? `/courses/${c.slug}` : `/packs/${c.slug}`}
+                  className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:border-yellow-300/60 transition group"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">
+                      {c.type === 'video-course' ? 'Video Course' : 'Lesson Pack'}
+                    </span>
+                    <span className="text-xs font-mono-code text-slate-400">{c.durationLabel}</span>
+                  </div>
+                  <h3 className="font-bold text-white group-hover:text-yellow-300 flex items-center gap-2">
+                    <GraduationCap className="h-4 w-4 text-yellow-300 shrink-0" />
+                    {c.title}
+                  </h3>
+                  <p className="text-xs text-slate-400 mt-1.5 line-clamp-2">{c.description}</p>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {browseTab === 'videos' && (
+            <div className="mt-8 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {catalog.videoSlots.slice(0, 9).map((v) => (
+                  <Link
+                    key={v.id}
+                    to={`/videos/${v.id}`}
+                    className="rounded-xl border border-slate-800 bg-slate-900 p-5 hover:border-purple-400/60 transition group"
+                  >
+                    <div className="flex items-center justify-between mb-2 text-xs font-mono-code text-slate-400">
+                      <span className="uppercase text-purple-300 font-bold">{v.roadmapSlug}</span>
+                      <span>{v.durationTarget}</span>
+                    </div>
+                    <h3 className="font-bold text-white group-hover:text-yellow-300 flex items-center gap-2">
+                      <Video className="h-4 w-4 text-purple-400 shrink-0" />
+                      {v.title}
+                    </h3>
+                    <p className="text-xs text-slate-400 mt-1.5 line-clamp-2">{v.conceptBrief}</p>
+                  </Link>
+                ))}
+              </div>
+              <div className="text-center">
+                <Link to="/videos" className="text-xs font-bold text-yellow-300 hover:underline">
+                  View All {catalog.videoSlots.length} Walkthrough Videos →
+                </Link>
               </div>
             </div>
           )}

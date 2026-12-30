@@ -10,7 +10,7 @@ import {
 import { INITIAL_VIDEO_SLOTS } from './videoScriptsData';
 
 export const INITIAL_CMS_CATALOG: CmsCatalog = {
-  version: 2,
+  version: 3,
   updatedAt: '2026-12-30T00:00:00.000Z',
   settings: {
     brandName: 'TrailMap',

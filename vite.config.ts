@@ -23,4 +23,14 @@ function githubPagesSpaPlugin() {
 export default defineConfig(({ command }) => ({
   base: command === 'build' ? (process.env.VITE_BASE_PATH || '/trailmap/') : '/',
   plugins: [react(), tailwindcss(), githubPagesSpaPlugin()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
+          vendor: ['react', 'react-dom', 'react-router-dom', 'lucide-react'],
+        },
+      },
+    },
+  },
 }));

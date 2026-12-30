@@ -1,9 +1,10 @@
 import { lazy, Suspense, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { AuthProvider } from './store/useAuthStore';
 import { CatalogProvider, useCatalog } from './store/useCatalogStore';
 import { LearnerProvider } from './store/useLearnerStore';
 import { ToastProvider } from './components/layout/ToastProvider';
-import { Navbar } from './components/layout/Navbar';
+import { SidebarShell } from './components/layout/SidebarShell';
 import { Footer } from './components/layout/Footer';
 import { SearchModal } from './components/layout/SearchModal';
 import { PomodoroWidget } from './components/layout/PomodoroWidget';
@@ -17,11 +18,16 @@ import { GuidesPage } from './pages/GuidesPage';
 import { QuestionsPage } from './pages/QuestionsPage';
 import { ComparePage } from './pages/ComparePage';
 import { ProfilePage } from './pages/ProfilePage';
+import { AuthPage } from './pages/AuthPages';
+import { DashboardPage } from './pages/DashboardPage';
+import { AccountPage } from './pages/AccountPage';
+import { PublicProfilePage } from './pages/PublicProfilePage';
+import { CoursesPage } from './pages/CoursesPage';
+import { VideosPage } from './pages/VideosPage';
 import {
   GetStartedPage,
   TeamsPage,
   ChangelogPage,
-  PublicVideosPage,
   NewslettersPage,
   AdvertisePage,
   AboutFaqPage,
@@ -29,6 +35,7 @@ import {
   PrivacyPage,
 } from './pages/StaticPages';
 import { CustomPageView } from './pages/CustomPageView';
+
 const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
 
 const SLUG_ALIASES: Record<string, string> = {
@@ -56,19 +63,33 @@ function AppShell() {
   const [pomodoroOpen, setPomodoroOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-slate-950">
-      <Navbar
-        onOpenSearch={() => setSearchOpen(true)}
-        onTogglePomodoro={() => setPomodoroOpen((o) => !o)}
-      />
-
+    <SidebarShell
+      onOpenSearch={() => setSearchOpen(true)}
+      onTogglePomodoro={() => setPomodoroOpen((o) => !o)}
+    >
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<AuthPage mode="login" />} />
+          <Route path="/signup" element={<AuthPage mode="signup" />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/account" element={<AccountPage />} />
+          <Route path="/account/:tab" element={<AccountPage />} />
+          <Route path="/u/:handle" element={<PublicProfilePage />} />
+
           <Route path="/roadmaps" element={<RoadmapsDirectoryPage />} />
           <Route path="/r/:slug" element={<RoadmapDetailPage />} />
           <Route path="/best-practices" element={<BestPracticesPage />} />
           <Route path="/best-practices/:slug" element={<BestPracticesPage />} />
+
+          <Route path="/packs" element={<CoursesPage />} />
+          <Route path="/packs/:slug" element={<CoursesPage />} />
+          <Route path="/courses/:slug" element={<CoursesPage />} />
+          <Route path="/courses/:slug/:chapterSlug/:lessonSlug" element={<CoursesPage />} />
+
+          <Route path="/videos" element={<VideosPage />} />
+          <Route path="/videos/:slug" element={<VideosPage />} />
+
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/:slug" element={<ProjectsPage />} />
           <Route path="/guides" element={<GuidesPage />} />
@@ -77,12 +98,10 @@ function AppShell() {
           <Route path="/questions/:slug" element={<QuestionsPage />} />
           <Route path="/compare" element={<ComparePage />} />
           <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/account" element={<Navigate to="/profile" replace />} />
-          <Route path="/login" element={<Navigate to="/profile" replace />} />
+
           <Route path="/get-started" element={<GetStartedPage />} />
           <Route path="/teams" element={<TeamsPage />} />
           <Route path="/changelog" element={<ChangelogPage />} />
-          <Route path="/videos" element={<PublicVideosPage />} />
           <Route path="/newsletters" element={<NewslettersPage />} />
           <Route path="/advertise" element={<AdvertisePage />} />
           <Route path="/about" element={<AboutFaqPage />} />
@@ -90,6 +109,7 @@ function AppShell() {
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/page/:slug" element={<CustomPageView />} />
+
           <Route
             path="/admin"
             element={
@@ -115,21 +135,23 @@ function AppShell() {
 
       <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
       <PomodoroWidget open={pomodoroOpen} onClose={() => setPomodoroOpen(false)} />
-    </div>
+    </SidebarShell>
   );
 }
 
 export function App() {
   return (
-    <CatalogProvider>
-      <LearnerProvider>
-        <ToastProvider>
-          <BrowserRouter basename={import.meta.env.BASE_URL}>
-            <AppShell />
-          </BrowserRouter>
-        </ToastProvider>
-      </LearnerProvider>
-    </CatalogProvider>
+    <AuthProvider>
+      <CatalogProvider>
+        <LearnerProvider>
+          <ToastProvider>
+            <BrowserRouter basename={import.meta.env.BASE_URL}>
+              <AppShell />
+            </BrowserRouter>
+          </ToastProvider>
+        </LearnerProvider>
+      </CatalogProvider>
+    </AuthProvider>
   );
 }
 

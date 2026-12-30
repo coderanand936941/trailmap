@@ -13,7 +13,7 @@ export const INITIAL_GUIDES: Guide[] = [
       {
         heading: '1. From Typing a URL to Finding an IP Address',
         body: 'Browsers do not understand names like trailmap.dev—they talk to IP addresses. First your OS checks its local cache, then asks a recursive DNS resolver (like 1.1.1.1 or your ISP), which walks Root -> TLD (.dev) -> Authoritative DNS servers to return an A or AAAA IP record.',
-        code: 'dig +short roadmap.sh\n# Returns IPv4 addresses routed behind edge CDN nodes',
+        code: 'dig +short example.com\n# Returns IPv4 addresses routed behind edge CDN nodes',
         codeLang: 'bash',
         tip: 'Try `curl -v https://example.com` in your terminal to watch DNS, TLS handshake, and HTTP headers live!',
       },

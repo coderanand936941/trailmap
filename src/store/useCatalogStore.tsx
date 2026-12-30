@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore';
+import { db, COLLECTIONS } from '../config/firebase';
 import type {
   ChangelogItem,
   CmsCatalog,
@@ -18,6 +20,7 @@ const CMS_CHANNEL_NAME = 'trailmap-cms-sync';
 interface CatalogContextValue {
   catalog: CmsCatalog;
   hasLocalOverrides: boolean;
+  firestoreSynced: boolean;
   updateSettings: (partial: Partial<SiteSettings>) => void;
   upsertRoadmap: (roadmap: Roadmap) => void;
   deleteRoadmap: (slug: string) => void;
@@ -34,6 +37,7 @@ interface CatalogContextValue {
   addChangelog: (item: ChangelogItem) => void;
   deleteChangelog: (id: string) => void;
   importCatalogJson: (jsonText: string) => { ok: boolean; error?: string };
+  publishCatalogToFirestore: () => Promise<void>;
   resetToSeed: () => void;
 }
 
@@ -63,26 +67,68 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
   const initial = loadInitialCatalog();
   const [catalog, setCatalog] = useState<CmsCatalog>(initial.data);
   const [hasLocalOverrides, setHasLocalOverrides] = useState<boolean>(initial.hasLocal);
+  const [firestoreSynced, setFirestoreSynced] = useState(false);
 
-  // Check remote cms-seed.json if no local overrides exist (allows GitHub Auto-Publish updates to appear globally)
+  // Subscribe to Firestore live CMS catalog when no local override is blocking
   useEffect(() => {
-    if (hasLocalOverrides) return;
+    const unsub = onSnapshot(
+      doc(db, COLLECTIONS.CMS_CATALOG, 'catalog'),
+      async (snap) => {
+        if (!snap.exists() || hasLocalOverrides) return;
+        const remote = snap.data() as CmsCatalog & { type?: string; totalChunks?: number };
+        if (remote?.type === 'chunked-manifest' && typeof remote.totalChunks === 'number' && remote.totalChunks > 0) {
+          try {
+            const chunkSnaps = await Promise.all(
+              Array.from({ length: remote.totalChunks }, (_, idx) =>
+                getDoc(doc(db, COLLECTIONS.CMS_CATALOG, `catalog_chunk_${idx}`))
+              )
+            );
+            const joined = chunkSnaps.map((s) => String(s.data()?.payload || '')).join('');
+            const parsed = JSON.parse(joined) as CmsCatalog;
+            if (parsed && Array.isArray(parsed.roadmaps) && (parsed.version ?? 1) >= INITIAL_CMS_CATALOG.version) {
+              setCatalog(parsed);
+              setFirestoreSynced(true);
+            }
+          } catch {
+            // keep static seed if chunk reassembly fails
+          }
+          return;
+        }
+        if (remote && Array.isArray(remote.roadmaps) && (remote.version ?? 1) >= INITIAL_CMS_CATALOG.version) {
+          setCatalog(remote);
+          setFirestoreSynced(true);
+        }
+      },
+      () => {
+        // Offline or not yet seeded in Firestore: gracefully keep static seed
+      }
+    );
+    return () => unsub();
+  }, [hasLocalOverrides]);
+
+  // Also check static cms-seed.json if neither local override nor Firestore override applied
+  useEffect(() => {
+    if (hasLocalOverrides || firestoreSynced) return;
     let active = true;
     const base = import.meta.env.BASE_URL || '/';
     fetch(`${base}data/cms-seed.json?t=${Date.now()}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((remote: CmsCatalog | null) => {
-        if (active && remote && Array.isArray(remote.roadmaps) && remote.settings) {
+        if (
+          active &&
+          remote &&
+          Array.isArray(remote.roadmaps) &&
+          remote.settings &&
+          (remote.version ?? 1) >= INITIAL_CMS_CATALOG.version
+        ) {
           setCatalog(remote);
         }
       })
-      .catch(() => {
-        // Bundled seed remains active
-      });
+      .catch(() => {});
     return () => {
       active = false;
     };
-  }, [hasLocalOverrides]);
+  }, [hasLocalOverrides, firestoreSynced]);
 
   // Listen for live cross-tab updates from /admin
   useEffect(() => {
@@ -317,6 +363,46 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
     [commitLocal]
   );
 
+  const publishCatalogToFirestore = useCallback(async () => {
+    // Strip adminPasscode before writing to publicly readable CMS doc
+    const now = new Date().toISOString();
+    const safeCatalog: CmsCatalog = {
+      ...catalog,
+      settings: {
+        ...catalog.settings,
+        adminPasscode: '',
+      },
+      updatedAt: now,
+    };
+    const serialized = JSON.stringify(safeCatalog);
+    const CHUNK_SIZE = 550_000;
+    const chunks: string[] = [];
+    for (let i = 0; i < serialized.length; i += CHUNK_SIZE) {
+      chunks.push(serialized.slice(i, i + CHUNK_SIZE));
+    }
+    await Promise.all(
+      chunks.map((payload, idx) =>
+        setDoc(doc(db, COLLECTIONS.CMS_CATALOG, `catalog_chunk_${idx}`), {
+          id: `catalog_chunk_${idx}`,
+          type: 'catalog-chunk',
+          chunkIndex: idx,
+          totalChunks: chunks.length,
+          payload,
+          updatedAt: now,
+        })
+      )
+    );
+    await setDoc(doc(db, COLLECTIONS.CMS_CATALOG, 'catalog'), {
+      id: 'catalog',
+      version: safeCatalog.version,
+      updatedAt: now,
+      settings: safeCatalog.settings,
+      type: 'chunked-manifest',
+      totalChunks: chunks.length,
+    });
+    setFirestoreSynced(true);
+  }, [catalog]);
+
   const resetToSeed = useCallback(() => {
     localStorage.removeItem(CMS_STORAGE_KEY);
     setCatalog(INITIAL_CMS_CATALOG);
@@ -333,6 +419,7 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
       value={{
         catalog,
         hasLocalOverrides,
+        firestoreSynced,
         updateSettings,
         upsertRoadmap,
         deleteRoadmap,
@@ -349,6 +436,7 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
         addChangelog,
         deleteChangelog,
         importCatalogJson,
+        publishCatalogToFirestore,
         resetToSeed,
       }}
     >

@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Map, BookOpen, FolderGit2, HelpCircle, ShieldCheck, FileText, X } from 'lucide-react';
+import { Search, Map, BookOpen, FolderGit2, HelpCircle, ShieldCheck, FileText, X, GraduationCap, Video } from 'lucide-react';
+import { COURSES_AND_PACKS } from '../../data/coursesData';
 import { useCatalog } from '../../store/useCatalogStore';
 
 interface SearchEntry {
   id: string;
   title: string;
   subtitle: string;
-  group: 'Roadmap' | 'Best Practice' | 'Guide' | 'Project' | 'Quiz' | 'Page';
+  group: 'Roadmap' | 'Best Practice' | 'Course' | 'Video' | 'Guide' | 'Project' | 'Quiz' | 'Page';
   to: string;
 }
 
@@ -33,6 +34,24 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
         subtitle: r.tagline,
         group: r.kind === 'best-practice' ? 'Best Practice' : 'Roadmap',
         to: r.kind === 'best-practice' ? `/best-practices/${r.slug}` : `/r/${r.slug}`,
+      });
+    });
+    COURSES_AND_PACKS.forEach((c) => {
+      items.push({
+        id: `cs-${c.slug}`,
+        title: c.title,
+        subtitle: c.description,
+        group: 'Course',
+        to: c.type === 'video-course' ? `/courses/${c.slug}` : `/packs/${c.slug}`,
+      });
+    });
+    catalog.videoSlots.forEach((v) => {
+      items.push({
+        id: `vd-${v.id}`,
+        title: v.title,
+        subtitle: `${v.roadmapSlug} · ${v.durationTarget}`,
+        group: 'Video',
+        to: `/videos/${v.id}`,
       });
     });
     catalog.guides.forEach((g) => {
@@ -102,6 +121,10 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
         return <Map className="h-4 w-4 text-yellow-500" />;
       case 'Best Practice':
         return <ShieldCheck className="h-4 w-4 text-emerald-500" />;
+      case 'Course':
+        return <GraduationCap className="h-4 w-4 text-indigo-500" />;
+      case 'Video':
+        return <Video className="h-4 w-4 text-purple-500" />;
       case 'Guide':
         return <BookOpen className="h-4 w-4 text-blue-500" />;
       case 'Project':

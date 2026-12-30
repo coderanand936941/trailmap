@@ -1,4 +1,5 @@
 import type { Roadmap, RoadmapKind, RoadmapNode, ResourceLink, TopicFlashcard } from '../types/trailmap';
+import { officialDocFor } from '../utils/resourceLinks';
 
 interface MilestoneSpec {
   title: string;
@@ -15,11 +16,11 @@ function buildExtraNodes(slug: string, milestones: MilestoneSpec[]): RoadmapNode
     const sec = idx + 1;
     const pId = `${slug}-m${sec}`;
     const q = encodeURIComponent(`${m.title} guide`);
-    const baseUrl = m.url || `https://developer.mozilla.org/en-US/search?q=${q}`;
+    const baseUrl = m.url || officialDocFor(slug, m.title);
     const mkRes = (t: string, url: string): ResourceLink[] => [
       { title: `${t} — Official Reference`, url, type: 'docs', free: true },
-      { title: `Practical Guide: ${t}`, url: `https://roadmap.sh/${slug}`, type: 'article', free: true },
-      { title: `Hands-On Lab: ${t}`, url: `https://github.com/topics/${encodeURIComponent(slug)}`, type: 'interactive', free: true },
+      { title: `TrailMap Guide & Deep Dives`, url: '/guides', type: 'article', free: true },
+      { title: `Practice Quiz & Flashcards`, url: '/questions', type: 'interactive', free: true },
     ];
     const mkCards = (t: string, d: string, snip?: string): TopicFlashcard[] => [
       { question: `What problem does "${t}" solve in ${slug.replace(/-/g, ' ')}?`, answer: d, codeSnippet: snip },

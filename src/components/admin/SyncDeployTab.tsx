@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
-import { Github, Upload, Download, RotateCcw, CheckCircle2, Globe } from 'lucide-react';
+import { Github, Upload, Download, RotateCcw, CheckCircle2, Globe, Cloud } from 'lucide-react';
 import { useCatalog } from '../../store/useCatalogStore';
+import { useAuth } from '../../store/useAuthStore';
 import { useToast } from '../layout/ToastProvider';
 import { downloadTextFile } from '../../utils/exportHelpers';
 import {
@@ -11,14 +12,35 @@ import {
 } from '../../utils/githubSync';
 
 export function SyncDeployTab() {
-  const { catalog, hasLocalOverrides, updateSettings, importCatalogJson, resetToSeed } = useCatalog();
+  const { catalog, hasLocalOverrides, firestoreSynced, updateSettings, importCatalogJson, publishCatalogToFirestore, resetToSeed } = useCatalog();
+  const { user, isAdmin } = useAuth();
   const { pushToast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [pat, setPat] = useState(getStoredGithubPat());
   const [branch, setBranch] = useState('main');
   const [publishing, setPublishing] = useState(false);
+  const [publishingFirestore, setPublishingFirestore] = useState(false);
   const [lastCommitUrl, setLastCommitUrl] = useState('');
+
+  const handleFirestorePublish = async () => {
+    if (!user) {
+      pushToast({ title: 'Sign in with your Admin Firebase account first (/login)', tone: 'info' });
+      return;
+    }
+    setPublishingFirestore(true);
+    try {
+      await publishCatalogToFirestore();
+      pushToast({ title: 'Published CMS catalog live to Firebase Firestore!', tone: 'xp' });
+    } catch (err) {
+      pushToast({
+        title: err instanceof Error ? err.message : 'Firestore write failed (check Admin permission)',
+        tone: 'info',
+      });
+    } finally {
+      setPublishingFirestore(false);
+    }
+  };
 
   const handleGitHubPublish = async () => {
     if (!pat.trim()) {
@@ -117,10 +139,34 @@ export function SyncDeployTab() {
         </div>
       </div>
 
-      {/* GitHub Direct Auto-Publish + Export/Import */}
+      {/* GitHub Direct Auto-Publish + Firebase Live Publish + Export/Import */}
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4 text-xs">
-        <h2 className="text-base font-extrabold font-casual flex items-center gap-2">
-          <Github className="h-5 w-5" /> Publish Edits Live to GitHub Pages
+        <div className="rounded-xl bg-amber-50 dark:bg-slate-800 border border-amber-200 dark:border-slate-700 p-4 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-extrabold flex items-center gap-1.5">
+              <Cloud className="h-4 w-4 text-amber-600" /> Instant Firebase Firestore Publish
+            </h2>
+            {firestoreSynced && (
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                Cloud Synced
+              </span>
+            )}
+          </div>
+          <p className="text-slate-600 dark:text-slate-300">
+            Signed in as: <strong>{user?.email || 'Not signed in'}</strong>{' '}
+            {isAdmin ? '(Admin Authorized)' : '(Sign in as Admin to push)'}
+          </p>
+          <button
+            disabled={publishingFirestore}
+            onClick={handleFirestorePublish}
+            className="w-full rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 py-2.5 font-extrabold transition disabled:opacity-50"
+          >
+            {publishingFirestore ? 'Publishing to Firestore...' : 'Publish Live to Firebase Firestore Now →'}
+          </button>
+        </div>
+
+        <h2 className="text-base font-extrabold font-casual flex items-center gap-2 pt-2">
+          <Github className="h-5 w-5" /> Commit CMS Updates to GitHub Repo
         </h2>
         <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
           All edits made in Admin sync <strong>instantly</strong> in your browser (`localStorage`). To make your new

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   X,
   Check,
@@ -257,25 +258,42 @@ export function TopicDrawer({
                   Free Curated Resources ({node.resources.length})
                 </h3>
                 <div className="space-y-2">
-                  {node.resources.map((res, rIdx) => (
-                    <a
-                      key={rIdx}
-                      href={res.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-3 hover:border-blue-500 hover:bg-blue-50/40 dark:hover:bg-slate-800/80 transition group"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-900 text-yellow-300 shrink-0">
-                          {res.type}
-                        </span>
-                        <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate group-hover:text-blue-600 dark:group-hover:text-yellow-300">
-                          {res.title}
-                        </span>
-                      </div>
-                      <ExternalLink className="h-4 w-4 text-slate-400 shrink-0" />
-                    </a>
-                  ))}
+                  {node.resources.map((res, rIdx) => {
+                    const isInternal = res.url.startsWith('/');
+                    const content = (
+                      <>
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-900 text-yellow-300 shrink-0">
+                            {res.type}
+                          </span>
+                          <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate group-hover:text-blue-600 dark:group-hover:text-yellow-300">
+                            {res.title}
+                          </span>
+                        </div>
+                        <ExternalLink className="h-4 w-4 text-slate-400 shrink-0" />
+                      </>
+                    );
+                    return isInternal ? (
+                      <Link
+                        key={rIdx}
+                        to={res.url}
+                        onClick={onClose}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-3 hover:border-blue-500 hover:bg-blue-50/40 dark:hover:bg-slate-800/80 transition group"
+                      >
+                        {content}
+                      </Link>
+                    ) : (
+                      <a
+                        key={rIdx}
+                        href={res.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-3 hover:border-blue-500 hover:bg-blue-50/40 dark:hover:bg-slate-800/80 transition group"
+                      >
+                        {content}
+                      </a>
+                    );
+                  })}
                 </div>
               </div>
             </div>

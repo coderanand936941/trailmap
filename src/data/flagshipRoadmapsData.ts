@@ -1,4 +1,5 @@
 import type { Roadmap, RoadmapNode, RecommendationLevel } from '../types/trailmap';
+import { officialDocFor } from '../utils/resourceLinks';
 
 interface RichItem {
   title: string;
@@ -32,15 +33,21 @@ function buildRichSections(slug: string, sections: RichSection[]): RoadmapNode[]
     const pId = `${slug}-s${order}`;
     const mkRes = (t: string, u?: string) => [
       {
-        title: `${t} — Reference Docs`,
-        url: u || `https://roadmap.sh/${slug}`,
+        title: `${t} — Official Reference`,
+        url: u || officialDocFor(slug, t),
         type: 'docs' as const,
         free: true,
       },
       {
-        title: `${t} — Deep Dive Guide`,
-        url: `https://developer.mozilla.org/en-US/search?q=${encodeURIComponent(t)}`,
+        title: `TrailMap Guides & Walkthroughs`,
+        url: '/guides',
         type: 'article' as const,
+        free: true,
+      },
+      {
+        title: `Hands-On Projects & Quizzes`,
+        url: '/projects',
+        type: 'interactive' as const,
         free: true,
       },
     ];
@@ -115,7 +122,7 @@ export const FLAGSHIP_ROADMAPS: Roadmap[] = [
       {
         primaryTitle: 'Introduction',
         primaryDesc: 'Understand what AI Engineering is, how it differs from training ML models from scratch, and where AI engineers create product leverage.',
-        url: 'https://roadmap.sh/ai-engineer',
+        url: 'https://platform.openai.com/docs/guides/text',
         items: [
           { title: 'What is an AI Engineer?', side: 'right' },
           { title: 'Roles and Responsibilities', side: 'right' },
@@ -355,7 +362,7 @@ export const FLAGSHIP_ROADMAPS: Roadmap[] = [
       {
         primaryTitle: 'Introduction',
         primaryDesc: 'Understand how terminal & cloud coding agents plan, inspect files, run commands, and iterate against real tests.',
-        url: 'https://roadmap.sh/codex',
+        url: 'https://developers.openai.com/codex',
         items: [
           { title: 'What is a Coding Agent?', side: 'right' },
           { title: 'Codex vs Claude vs Grok Build', side: 'right' },
@@ -497,7 +504,7 @@ export const FLAGSHIP_ROADMAPS: Roadmap[] = [
       {
         primaryTitle: 'Introduction',
         primaryDesc: 'How Claude Code operates directly in your terminal, IDE, and cloud workspaces.',
-        url: 'https://roadmap.sh/claude-code',
+        url: 'https://docs.anthropic.com/en/docs/claude-code/overview',
         items: [
           { title: 'What is a Coding Agent?', side: 'right' },
           { title: 'Claude vs Codex vs Grok Build', side: 'right' },
@@ -598,7 +605,7 @@ export const FLAGSHIP_ROADMAPS: Roadmap[] = [
         primaryTitle: 'Introduction & Transformers',
         phaseLabel: 'LLM & Harness Foundations',
         primaryDesc: 'Master how reasoning models, structured outputs, token streaming, and embeddings power reliable agents.',
-        url: 'https://roadmap.sh/ai-agents',
+        url: 'https://modelcontextprotocol.io/introduction',
         items: [
           { title: 'Reasoning Models', side: 'left', groupTitle: 'Learn the Fundamentals', gridCols: 2 },
           { title: 'Structured Outputs', side: 'left', groupTitle: 'Learn the Fundamentals', gridCols: 2 },
@@ -724,7 +731,7 @@ export const FLAGSHIP_ROADMAPS: Roadmap[] = [
       {
         primaryTitle: 'Internet',
         primaryDesc: 'Understand the browser request-response cycle: HTTP, DNS, domains, hosting, and critical rendering path.',
-        url: 'https://roadmap.sh/frontend',
+        url: 'https://developer.mozilla.org/en-US/docs/Learn_web_development',
         items: [
           { title: 'How does the internet work?', side: 'right' },
           { title: 'What is HTTP?', side: 'right' },
@@ -861,7 +868,7 @@ export const FLAGSHIP_ROADMAPS: Roadmap[] = [
       {
         primaryTitle: 'Internet & Frontend Basics',
         primaryDesc: 'HTTP, DNS, TCP/IP, hosting, plus enough HTML/CSS/JS literacy to collaborate smoothly across the stack.',
-        url: 'https://roadmap.sh/backend',
+        url: 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side',
         items: [
           { title: 'How the Internet & HTTP Work', side: 'left' },
           { title: 'DNS, Domains & TLS', side: 'left' },

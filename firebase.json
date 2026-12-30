@@ -1,0 +1,21 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "TrailMap",
+        "supportEmail": "coderanand936941@gmail.com",
+        "authorizedRedirectUris": [
+          "https://anand-59a5f.firebaseapp.com/__/auth/handler",
+          "https://coderanand936941.github.io",
+          "http://localhost:5173",
+          "http://localhost:5179"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,633 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — TrailMap (Project: anand-59a5f)
+// ===============================================================
+//
+// Collection: trailmap_users/{uid}
+// Document ID: Firebase Auth UID ({uid})
+// Access: Strictly private to signed-in owner (read/create/update/delete).
+// Fields:
+//   - uid: string (required, immutable, must equal {uid} and request.auth.uid, 1..128 chars)
+//   - email: string | null (optional, valid email, 3..254 chars)
+//   - displayName: string | null (optional, 0..120 chars)
+//   - photoURL / photoUrl: string | null (optional, http(s) URL or empty string, <= 2048 chars)
+//   - provider / authProvider: string | null (optional, 1..50 chars)
+//   - role: string (optional, 'learner' | 'user' | 'member')
+//   - version: number (optional, 1..1000)
+//   - profileName: string (optional, 1..80 chars)
+//   - profileHandle: string (optional, 1..80 chars)
+//   - handle: string | null (optional, 0..80 chars)
+//   - targetRoleSlug: string (optional, 1..80 chars)
+//   - bio: string | null (optional, 0..500 chars)
+//   - githubUrl / linkedinUrl / websiteUrl: string | null (optional, http(s) URL or '', <= 2048 chars)
+//   - theme: string (optional, 'light' | 'dark')
+//   - xp: number (optional, 0..10000000)
+//   - streakDays: number (optional, 0..36500)
+//   - lastActiveDate: string (optional, ISO date/datetime, <= 40 chars)
+//   - favorites: list (optional, <= 200 items)
+//   - subscribedRoadmaps: list (optional, <= 200 items)
+//   - badges: list (optional, <= 100 items)
+//   - progress: map (optional, <= 250 roadmap keys)
+//   - notes: map (optional, <= 1000 note keys)
+//   - projectProgress: map (optional, <= 200 project keys)
+//   - quizScores: map (optional, <= 200 quiz keys)
+//   - pomodoroSessions: list (optional, <= 500 entries)
+//   - learner: map (optional, <= 25 keys, nested LearnerState container if synced nested)
+//   - isPublic / publicProfilePublished: bool (optional)
+//   - createdAt: timestamp | string (optional, immutable once set)
+//   - updatedAt / lastSyncedAt / lastLoginAt: timestamp | string (optional)
+//
+// Collection: trailmap_public_profiles/{handle}
+// Document ID: Public handle slug ({handle}, e.g. 'dev_explorer' or '@dev_explorer', 1..80 chars)
+// Access: Publicly readable for /u/:handle Skill Profiles. Writable only by owning uid.
+// PII Restriction: Email, phone, notes, secrets, and admin fields are strictly forbidden.
+// Fields:
+//   - uid: string (required, immutable, must equal request.auth.uid, 1..128 chars)
+//   - handle / profileHandle: string (optional, 1..80 chars)
+//   - profileName / displayName: string | null (optional, 1..80 chars)
+//   - photoURL / avatarUrl: string | null (optional, http(s) URL or '', <= 2048 chars)
+//   - targetRoleSlug: string | null (optional, 1..80 chars)
+//   - bio: string | null (optional, 0..500 chars)
+//   - headline: string | null (optional, 0..160 chars)
+//   - xp: number (optional, 0..10000000)
+//   - level: number (optional, 1..100000)
+//   - streakDays: number (optional, 0..36500)
+//   - doneCount / completedCount / completedTopics / focusSprints / pomodoroCount: number (optional, 0..100000)
+//   - radarAxes: list (optional, <= 20 items)
+//   - favorites / subscribedRoadmaps / badges / skills: list (optional, <= 100 items)
+//   - topRoadmaps / roadmapSummaries: list (optional, <= 50 items)
+//   - progress / quizScores: map (optional, <= 100 keys)
+//   - stats: map (optional, <= 30 keys)
+//   - githubUrl / linkedinUrl / websiteUrl: string | null (optional, http(s) URL or '', <= 2048 chars)
+//   - isPublic / published: bool (optional)
+//   - createdAt: timestamp | string (optional, immutable once set)
+//   - updatedAt: timestamp | string (optional)
+//
+// Collection: trailmap_custom_roadmaps/{roadmapId}
+// Document ID: Roadmap ID ({roadmapId}, 1..128 chars)
+// Access: Readable when visibility in ['shared', 'public'] OR ownerUid == request.auth.uid.
+//         Created/updated/deleted only by ownerUid == request.auth.uid (ownerUid immutable).
+// Fields:
+//   - id: string (optional, 1..128 chars)
+//   - ownerUid: string (required, immutable, must equal request.auth.uid, 1..128 chars)
+//   - ownerName / ownerHandle: string | null (optional, 0..80 chars)
+//   - visibility: string (required, 'private' | 'shared' | 'public')
+//   - slug: string (optional, 1..120 chars)
+//   - title: string (required, 1..140 chars)
+//   - shortTitle: string | null (optional, 0..80 chars)
+//   - kind: string (optional, 'role' | 'skill' | 'best-practice' | 'custom')
+//   - category: string (optional, 0..80 chars)
+//   - tagline: string | null (optional, 0..240 chars)
+//   - description: string | null (optional, 0..4000 chars)
+//   - isNew / isPopular / hasBeginnerTrack: bool (optional)
+//   - estimatedWeeks: number | null (optional, 0..520)
+//   - prerequisites / relatedSlugs: list (optional, <= 50 items)
+//   - tags: list (optional, <= 30 items)
+//   - nodes: list (optional, <= 500 items)
+//   - edges: list (optional, <= 1000 items)
+//   - faqs: list (optional, <= 50 items)
+//   - forkedFrom: string | null (optional, 0..128 chars)
+//   - shareCode: string | null (optional, 0..64 chars)
+//   - createdAt: timestamp | string (optional, immutable once set)
+//   - updatedAt: timestamp | string (optional)
+//
+// Collection: trailmap_activities/{activityId}
+// Document ID: Activity ID ({activityId}, 1..128 chars)
+// Access: Read/create/update/delete strictly by signed-in owner (uid == request.auth.uid).
+// Fields:
+//   - id: string (optional, 1..128 chars)
+//   - uid: string (required, immutable, must equal request.auth.uid, 1..128 chars)
+//   - type / action / kind: string (optional, 1..64 chars)
+//   - title / label / nodeTitle: string (optional, 0..200 chars)
+//   - description: string | null (optional, 0..500 chars)
+//   - roadmapSlug / nodeId / projectSlug / quizSlug: string | null (optional, 0..120 chars)
+//   - status: string | null (optional, 0..40 chars)
+//   - xp / xpEarned: number (optional, 0..100000)
+//   - xpDelta: number (optional, -100000..100000)
+//   - minutes: number (optional, 0..1440)
+//   - score / total: number (optional, 0..10000)
+//   - metadata: map (optional, <= 15 keys)
+//   - date / timestamp / updatedAt: timestamp | string (optional)
+//   - createdAt: timestamp | string (optional, immutable once set)
+//
+// Collection: trailmap_cms/{docId}
+// Document ID: CMS document or chunk ID ({docId}, 1..128 chars)
+// Access: Publicly readable. Writable ONLY by verified bootstrap admin email
+//         ('coderanand936941@gmail.com' with email_verified == true) or allowlisted
+//         UID in trailmap_admins/{uid}.
+// Fields:
+//   - id / slug / section: string (optional, 1..128 chars)
+//   - version: number (optional, 1..1000000)
+//   - updatedAt / createdAt: timestamp | string (optional, createdAt immutable once set)
+//   - updatedBy / updatedByUid: string | null (optional, 0..128 chars)
+//   - updatedByEmail: string | null (optional, valid email)
+//   - settings: map (optional, <= 30 keys)
+//   - roadmaps / guides / projects / questionBanks / customPages / changelog / items: list (optional, <= 500 items)
+//   - videoSlots: list (optional, <= 1000 items)
+//   - catalog / data: map (optional, <= 30 keys)
+//   - type: string (optional, 1..64 chars)
+//   - title: string (optional, 1..200 chars)
+//   - chunkIndex / totalChunks: number (optional, 0..1000)
+//   - payload / content: string (optional, 0..900000 chars)
+//
+// Collection: trailmap_admins/{uid}
+// Document ID: Admin Firebase Auth UID ({uid})
+// Access: Readable only by signed-in user matching {uid}. All client writes denied.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if user owns the resource (for user-owned documents keyed by uid)
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if user is owner based on existing document's uid field
+    function isDocOwner() {
+      return isAuthenticated() &&
+        ('uid' in resource.data) &&
+        resource.data.uid == request.auth.uid;
+    }
+
+    // Check if user is owner based on existing document's ownerUid field
+    function isRoadmapOwner() {
+      return isAuthenticated() &&
+        ('ownerUid' in resource.data) &&
+        resource.data.ownerUid == request.auth.uid;
+    }
+
+    // Check if user is a verified TrailMap admin (trusted Auth claims or admin allowlist)
+    function isAdmin() {
+      return isAuthenticated() && (
+        ('email' in request.auth.token &&
+         'email_verified' in request.auth.token &&
+         request.auth.token.email == 'coderanand936941@gmail.com' &&
+         request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/trailmap_admins/$(request.auth.uid))
+      );
+    }
+
+    // Verify UID hasn't been tampered with on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        (('uid' in resource.data) && request.resource.data.uid == resource.data.uid);
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that specified fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate a string value and length range
+    function validString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate optional non-nullable string (if present, must be string within length)
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+        validString(request.resource.data[field], minLen, maxLen);
+    }
+
+    // Validate optional nullable string (if present and non-null, must be string within length)
+    function isValidNullableString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        validString(request.resource.data[field], minLen, maxLen);
+    }
+
+    // Validate URL format (must start with https:// or http://)
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() <= 2048 &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    // Validate optional nullable URL (may be omitted, null, '', or http(s) URL)
+    function isValidOptionalUrl(field) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        request.resource.data[field] == '' ||
+        isValidUrl(request.resource.data[field]);
+    }
+
+    // Validate email format
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Validate ISO 8601 date / datetime string format
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() <= 40 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}.*)?$");
+    }
+
+    // Validate Firestore timestamp or ISO 8601 date/datetime string
+    function isValidTimestampOrDateString(val) {
+      return val is timestamp || isValidDateString(val);
+    }
+
+    // Validate optional timestamp or ISO 8601 date string
+    function isValidOptionalDateField(field) {
+      return !(field in request.resource.data) ||
+        isValidTimestampOrDateString(request.resource.data[field]);
+    }
+
+    // Validate optional number within inclusive [minVal, maxVal]
+    function isValidOptionalNumber(field, minVal, maxVal) {
+      return !(field in request.resource.data) ||
+        (request.resource.data[field] is number &&
+         request.resource.data[field] >= minVal &&
+         request.resource.data[field] <= maxVal);
+    }
+
+    // Validate optional nullable number within inclusive [minVal, maxVal]
+    function isValidNullableNumber(field, minVal, maxVal) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        (request.resource.data[field] is number &&
+         request.resource.data[field] >= minVal &&
+         request.resource.data[field] <= maxVal);
+    }
+
+    // Validate optional boolean
+    function isValidOptionalBool(field) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] is bool;
+    }
+
+    // Validate that a list is a list and enforces size limits
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    // Validate optional list with size limit
+    function isValidOptionalList(field, maxSize) {
+      return !(field in request.resource.data) ||
+        isValidList(request.resource.data[field], maxSize);
+    }
+
+    // Validate optional map with max key count
+    function isValidOptionalMapSize(field, maxKeys) {
+      return !(field in request.resource.data) ||
+        (request.resource.data[field] is map &&
+         request.resource.data[field].keys().size() <= maxKeys);
+    }
+
+    // Reject privilege-escalation keys on user-editable documents
+    function hasNoPrivilegedKeys(data) {
+      return !data.keys().hasAny([
+        'isAdmin', 'admin', 'is_admin', 'roles', 'permissions', 'customClaims', 'adminPasscode'
+      ]) && (!('role' in data) || (data.role is string && data.role in ['learner', 'user', 'member']));
+    }
+
+    // Reject PII / secret / privileged keys on publicly readable user-authored documents
+    function hasNoPiiOrSecretKeys(data) {
+      return !data.keys().hasAny([
+        'email', 'emailVerified', 'phone', 'phoneNumber', 'address',
+        'password', 'passcode', 'adminPasscode', 'token', 'ghPat', 'secret', 'notes'
+      ]) && hasNoPrivilegedKeys(data);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data, uid) {
+      return hasRequiredFields(['uid']) &&
+        hasOnlyAllowedFields([
+          'uid', 'email', 'displayName', 'photoURL', 'photoUrl',
+          'provider', 'authProvider', 'role', 'version',
+          'profileName', 'profileHandle', 'handle',
+          'targetRoleSlug', 'bio', 'githubUrl', 'linkedinUrl', 'websiteUrl',
+          'theme', 'xp', 'streakDays', 'lastActiveDate',
+          'favorites', 'subscribedRoadmaps', 'badges', 'progress', 'notes',
+          'projectProgress', 'quizScores', 'pomodoroSessions', 'learner',
+          'isPublic', 'publicProfilePublished',
+          'createdAt', 'updatedAt', 'lastSyncedAt', 'lastLoginAt'
+        ]) &&
+        hasNoPrivilegedKeys(data) &&
+        validString(data.uid, 1, 128) &&
+        data.uid == uid &&
+        data.uid == request.auth.uid &&
+        (!('email' in data) || data.email == null || isValidEmail(data.email)) &&
+        isValidNullableString('displayName', 0, 120) &&
+        isValidOptionalUrl('photoURL') &&
+        isValidOptionalUrl('photoUrl') &&
+        isValidNullableString('provider', 1, 50) &&
+        isValidNullableString('authProvider', 1, 50) &&
+        isValidOptionalNumber('version', 1, 1000) &&
+        isValidOptionalString('profileName', 1, 80) &&
+        isValidOptionalString('profileHandle', 1, 80) &&
+        isValidNullableString('handle', 0, 80) &&
+        isValidOptionalString('targetRoleSlug', 1, 80) &&
+        isValidNullableString('bio', 0, 500) &&
+        isValidOptionalUrl('githubUrl') &&
+        isValidOptionalUrl('linkedinUrl') &&
+        isValidOptionalUrl('websiteUrl') &&
+        (!('theme' in data) || (data.theme is string && data.theme in ['light', 'dark'])) &&
+        isValidOptionalNumber('xp', 0, 10000000) &&
+        isValidOptionalNumber('streakDays', 0, 36500) &&
+        isValidOptionalDateField('lastActiveDate') &&
+        isValidOptionalList('favorites', 200) &&
+        isValidOptionalList('subscribedRoadmaps', 200) &&
+        isValidOptionalList('badges', 100) &&
+        isValidOptionalMapSize('progress', 250) &&
+        isValidOptionalMapSize('notes', 1000) &&
+        isValidOptionalMapSize('projectProgress', 200) &&
+        isValidOptionalMapSize('quizScores', 200) &&
+        isValidOptionalList('pomodoroSessions', 500) &&
+        isValidOptionalMapSize('learner', 25) &&
+        isValidOptionalBool('isPublic') &&
+        isValidOptionalBool('publicProfilePublished') &&
+        isValidOptionalDateField('createdAt') &&
+        isValidOptionalDateField('updatedAt') &&
+        isValidOptionalDateField('lastSyncedAt') &&
+        isValidOptionalDateField('lastLoginAt');
+    }
+
+    function isValidPublicProfile(data, handle) {
+      return validString(handle, 1, 80) &&
+        handle.matches('^@?[a-zA-Z0-9._-]+$') &&
+        hasRequiredFields(['uid']) &&
+        hasOnlyAllowedFields([
+          'uid', 'handle', 'profileHandle', 'profileName', 'displayName',
+          'photoURL', 'avatarUrl', 'targetRoleSlug', 'bio', 'headline',
+          'xp', 'level', 'streakDays', 'doneCount', 'completedCount',
+          'completedTopics', 'focusSprints', 'pomodoroCount',
+          'radarAxes', 'favorites', 'subscribedRoadmaps', 'badges', 'skills',
+          'topRoadmaps', 'roadmapSummaries', 'progress', 'quizScores', 'stats',
+          'githubUrl', 'linkedinUrl', 'websiteUrl', 'isPublic', 'published',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasNoPiiOrSecretKeys(data) &&
+        validString(data.uid, 1, 128) &&
+        data.uid == request.auth.uid &&
+        isValidOptionalString('handle', 1, 80) &&
+        isValidOptionalString('profileHandle', 1, 80) &&
+        isValidNullableString('profileName', 1, 80) &&
+        isValidNullableString('displayName', 1, 80) &&
+        isValidOptionalUrl('photoURL') &&
+        isValidOptionalUrl('avatarUrl') &&
+        isValidNullableString('targetRoleSlug', 1, 80) &&
+        isValidNullableString('bio', 0, 500) &&
+        isValidNullableString('headline', 0, 160) &&
+        isValidOptionalNumber('xp', 0, 10000000) &&
+        isValidOptionalNumber('level', 1, 100000) &&
+        isValidOptionalNumber('streakDays', 0, 36500) &&
+        isValidOptionalNumber('doneCount', 0, 100000) &&
+        isValidOptionalNumber('completedCount', 0, 100000) &&
+        isValidOptionalNumber('completedTopics', 0, 100000) &&
+        isValidOptionalNumber('focusSprints', 0, 100000) &&
+        isValidOptionalNumber('pomodoroCount', 0, 100000) &&
+        isValidOptionalList('radarAxes', 20) &&
+        isValidOptionalList('favorites', 100) &&
+        isValidOptionalList('subscribedRoadmaps', 100) &&
+        isValidOptionalList('badges', 100) &&
+        isValidOptionalList('skills', 100) &&
+        isValidOptionalList('topRoadmaps', 50) &&
+        isValidOptionalList('roadmapSummaries', 50) &&
+        isValidOptionalMapSize('progress', 100) &&
+        isValidOptionalMapSize('quizScores', 100) &&
+        isValidOptionalMapSize('stats', 30) &&
+        isValidOptionalUrl('githubUrl') &&
+        isValidOptionalUrl('linkedinUrl') &&
+        isValidOptionalUrl('websiteUrl') &&
+        isValidOptionalBool('isPublic') &&
+        isValidOptionalBool('published') &&
+        isValidOptionalDateField('createdAt') &&
+        isValidOptionalDateField('updatedAt');
+    }
+
+    function isValidCustomRoadmap(data, roadmapId) {
+      return validString(roadmapId, 1, 128) &&
+        hasRequiredFields(['ownerUid', 'title', 'visibility']) &&
+        hasOnlyAllowedFields([
+          'id', 'ownerUid', 'ownerName', 'ownerHandle', 'visibility',
+          'slug', 'title', 'shortTitle', 'kind', 'category', 'tagline',
+          'description', 'isNew', 'isPopular', 'hasBeginnerTrack',
+          'estimatedWeeks', 'prerequisites', 'relatedSlugs', 'tags',
+          'nodes', 'edges', 'faqs', 'forkedFrom', 'shareCode',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasNoPiiOrSecretKeys(data) &&
+        validString(data.ownerUid, 1, 128) &&
+        data.ownerUid == request.auth.uid &&
+        data.visibility is string &&
+        data.visibility in ['private', 'shared', 'public'] &&
+        validString(data.title, 1, 140) &&
+        isValidOptionalString('id', 1, 128) &&
+        isValidNullableString('ownerName', 0, 80) &&
+        isValidNullableString('ownerHandle', 0, 80) &&
+        isValidOptionalString('slug', 1, 120) &&
+        isValidNullableString('shortTitle', 0, 80) &&
+        (!('kind' in data) || (data.kind is string && data.kind in ['role', 'skill', 'best-practice', 'custom'])) &&
+        isValidOptionalString('category', 0, 80) &&
+        isValidNullableString('tagline', 0, 240) &&
+        isValidNullableString('description', 0, 4000) &&
+        isValidOptionalBool('isNew') &&
+        isValidOptionalBool('isPopular') &&
+        isValidOptionalBool('hasBeginnerTrack') &&
+        isValidNullableNumber('estimatedWeeks', 0, 520) &&
+        isValidOptionalList('prerequisites', 50) &&
+        isValidOptionalList('relatedSlugs', 50) &&
+        isValidOptionalList('tags', 30) &&
+        isValidOptionalList('nodes', 500) &&
+        isValidOptionalList('edges', 1000) &&
+        isValidOptionalList('faqs', 50) &&
+        isValidNullableString('forkedFrom', 0, 128) &&
+        isValidNullableString('shareCode', 0, 64) &&
+        isValidOptionalDateField('createdAt') &&
+        isValidOptionalDateField('updatedAt');
+    }
+
+    function isValidActivity(data, activityId) {
+      return validString(activityId, 1, 128) &&
+        hasRequiredFields(['uid']) &&
+        hasOnlyAllowedFields([
+          'id', 'uid', 'type', 'action', 'kind', 'title', 'label',
+          'description', 'roadmapSlug', 'nodeId', 'nodeTitle',
+          'projectSlug', 'quizSlug', 'status', 'xp', 'xpDelta', 'xpEarned',
+          'minutes', 'score', 'total', 'metadata',
+          'date', 'timestamp', 'createdAt', 'updatedAt'
+        ]) &&
+        hasNoPrivilegedKeys(data) &&
+        validString(data.uid, 1, 128) &&
+        data.uid == request.auth.uid &&
+        isValidOptionalString('id', 1, 128) &&
+        isValidOptionalString('type', 1, 64) &&
+        isValidOptionalString('action', 1, 64) &&
+        isValidOptionalString('kind', 1, 64) &&
+        isValidOptionalString('title', 0, 200) &&
+        isValidOptionalString('label', 0, 200) &&
+        isValidNullableString('description', 0, 500) &&
+        isValidNullableString('roadmapSlug', 0, 120) &&
+        isValidNullableString('nodeId', 0, 120) &&
+        isValidOptionalString('nodeTitle', 0, 200) &&
+        isValidNullableString('projectSlug', 0, 120) &&
+        isValidNullableString('quizSlug', 0, 120) &&
+        isValidNullableString('status', 0, 40) &&
+        isValidOptionalNumber('xp', 0, 100000) &&
+        isValidOptionalNumber('xpDelta', -100000, 100000) &&
+        isValidOptionalNumber('xpEarned', 0, 100000) &&
+        isValidOptionalNumber('minutes', 0, 1440) &&
+        isValidOptionalNumber('score', 0, 10000) &&
+        isValidOptionalNumber('total', 0, 10000) &&
+        isValidOptionalMapSize('metadata', 15) &&
+        isValidOptionalDateField('date') &&
+        isValidOptionalDateField('timestamp') &&
+        isValidOptionalDateField('createdAt') &&
+        isValidOptionalDateField('updatedAt');
+    }
+
+    function isValidCmsDoc(data, docId) {
+      return validString(docId, 1, 128) &&
+        data.keys().size() >= 1 &&
+        hasOnlyAllowedFields([
+          'id', 'version', 'updatedAt', 'createdAt', 'updatedBy', 'updatedByUid',
+          'updatedByEmail', 'settings', 'roadmaps', 'guides', 'projects',
+          'questionBanks', 'videoSlots', 'customPages', 'changelog',
+          'items', 'catalog', 'data', 'section', 'type', 'slug', 'title',
+          'chunkIndex', 'totalChunks', 'payload', 'content'
+        ]) &&
+        isValidOptionalString('id', 1, 128) &&
+        isValidOptionalNumber('version', 1, 1000000) &&
+        isValidOptionalDateField('createdAt') &&
+        isValidOptionalDateField('updatedAt') &&
+        isValidNullableString('updatedBy', 0, 128) &&
+        isValidNullableString('updatedByUid', 0, 128) &&
+        (!('updatedByEmail' in data) || data.updatedByEmail == null || isValidEmail(data.updatedByEmail)) &&
+        isValidOptionalMapSize('settings', 30) &&
+        isValidOptionalList('roadmaps', 500) &&
+        isValidOptionalList('guides', 500) &&
+        isValidOptionalList('projects', 500) &&
+        isValidOptionalList('questionBanks', 500) &&
+        isValidOptionalList('videoSlots', 1000) &&
+        isValidOptionalList('customPages', 500) &&
+        isValidOptionalList('changelog', 500) &&
+        isValidOptionalList('items', 500) &&
+        isValidOptionalMapSize('catalog', 30) &&
+        isValidOptionalMapSize('data', 30) &&
+        isValidOptionalString('section', 1, 64) &&
+        isValidOptionalString('type', 1, 64) &&
+        isValidOptionalString('slug', 1, 128) &&
+        isValidOptionalString('title', 1, 200) &&
+        isValidOptionalNumber('chunkIndex', 0, 1000) &&
+        isValidOptionalNumber('totalChunks', 0, 1000) &&
+        isValidOptionalString('payload', 0, 900000) &&
+        isValidOptionalString('content', 0, 900000);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. Private per-user learner state & account document
+    match /trailmap_users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) &&
+        uidUnchanged() &&
+        isValidUser(request.resource.data, uid);
+      allow update: if isOwner(uid) &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['uid']) &&
+        isValidUser(request.resource.data, uid) &&
+        (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+      allow delete: if isOwner(uid);
+    }
+
+    // 2. Public Skill Profiles (/u/:handle) — no PII allowed
+    match /trailmap_public_profiles/{handle} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+        uidUnchanged() &&
+        isValidPublicProfile(request.resource.data, handle);
+      allow update: if isDocOwner() &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['uid']) &&
+        isValidPublicProfile(request.resource.data, handle) &&
+        (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+      allow delete: if isDocOwner();
+    }
+
+    // 3. User-authored Custom Roadmaps (private, shared-link, or public)
+    match /trailmap_custom_roadmaps/{roadmapId} {
+      allow read: if (resource.data.visibility in ['shared', 'public']) || isRoadmapOwner();
+      allow create: if isAuthenticated() &&
+        isValidCustomRoadmap(request.resource.data, roadmapId);
+      allow update: if isRoadmapOwner() &&
+        areImmutableFieldsUnchanged(['ownerUid']) &&
+        request.resource.data.ownerUid == resource.data.ownerUid &&
+        isValidCustomRoadmap(request.resource.data, roadmapId) &&
+        (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+      allow delete: if isRoadmapOwner();
+    }
+
+    // 4. Private per-user learning activity feed
+    match /trailmap_activities/{activityId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() &&
+        uidUnchanged() &&
+        isValidActivity(request.resource.data, activityId);
+      allow update: if isDocOwner() &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['uid']) &&
+        isValidActivity(request.resource.data, activityId) &&
+        (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+      allow delete: if isDocOwner();
+    }
+
+    // 5. Publicly readable Admin CMS catalog/content; admin-only writes
+    match /trailmap_cms/{docId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidCmsDoc(request.resource.data, docId);
+      allow update: if isAdmin() &&
+        isValidCmsDoc(request.resource.data, docId) &&
+        (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+      allow delete: if isAdmin();
+    }
+
+    // 6. Admin allowlist (read own status only; managed strictly via Console/CLI)
+    match /trailmap_admins/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    // 7. Explicit deny-all fallback for any unmatched collections/subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
